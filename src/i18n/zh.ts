@@ -161,6 +161,29 @@ export const zh = {
   'report.shareText': (title: string) => `我這個月的口味稱號是「${title}」。`,
   'report.note': '只算這個月、沒標記「後來沒吃」的紀錄，同票並列。不計熱量，也不評論健康。',
 
+  /* ---------- 口味稱號與評語（lib/report.ts） ---------- */
+  'report.titleFan': (name: string) => `${name}鐵粉`,
+  'report.titleOmnivore': '雜食探險家',
+  'report.titleNight': '宵夜部正式成員',
+  'report.titleSweet': '甜點不算正餐派',
+  'report.titleCuisine': (cuisine: string) => `${cuisine}派`,
+  'report.titleEasy': '隨遇而安',
+  'report.commentFan': (name: string, n: number) => `你這個月和${name}配對 ${n} 次，是認真的嗎？`,
+  'report.commentTie': (a: string, b: string) => `${a}和${b}同票，看來你自己也難分高下。`,
+  'report.commentKinds': (n: number) => `這個月選過 ${n} 種，天天換口味。`,
+
+  /* ---------- 10 種料理類別 ---------- */
+  'cuisine.tw': '台式',
+  'cuisine.cn': '中式',
+  'cuisine.jp': '日式',
+  'cuisine.kr': '韓式',
+  'cuisine.west': '西式',
+  'cuisine.sea': '東南亞',
+  'cuisine.hk': '港式',
+  'cuisine.breakfast': '早餐店',
+  'cuisine.dessert': '甜點',
+  'cuisine.other': '其他',
+
   /* ---------- 越滑越懂你 ---------- */
   'learn.title': '越滑越懂你',
   'learn.on': '學習中',

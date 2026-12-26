@@ -164,6 +164,30 @@ export const en: Dict = {
   'report.note':
     'Counts this month only and skips anything marked as not eaten. Ties stand. No calories, no comment on health.',
 
+  /* ---------- taste titles and remarks (lib/report.ts) ---------- */
+  'report.titleFan': (name: string) => `${name} superfan`,
+  'report.titleOmnivore': 'Omnivore explorer',
+  'report.titleNight': 'Certified night eater',
+  'report.titleSweet': 'Dessert does not count',
+  'report.titleCuisine': (cuisine: string) => `Team ${cuisine}`,
+  'report.titleEasy': 'Easy to please',
+  'report.commentFan': (name: string, n: number) =>
+    `You matched with ${name} ${n} times this month. Serious?`,
+  'report.commentTie': (a: string, b: string) => `${a} and ${b} tied. Even you could not choose.`,
+  'report.commentKinds': (n: number) => `${n} different dishes this month. A new one every day.`,
+
+  /* ---------- the 10 cuisines ---------- */
+  'cuisine.tw': 'Taiwanese',
+  'cuisine.cn': 'Chinese',
+  'cuisine.jp': 'Japanese',
+  'cuisine.kr': 'Korean',
+  'cuisine.west': 'Western',
+  'cuisine.sea': 'Southeast Asian',
+  'cuisine.hk': 'Hong Kong',
+  'cuisine.breakfast': 'Breakfast shop',
+  'cuisine.dessert': 'Dessert',
+  'cuisine.other': 'Other',
+
   /* ---------- learning ---------- */
   'learn.title': 'It learns as you swipe',
   'learn.on': 'Learning',

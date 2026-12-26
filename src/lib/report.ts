@@ -3,7 +3,8 @@
 // 不計算熱量，不評論健康、身材或飲食好壞。
 // 這一層不碰畫面也不碰儲存，方便測試。
 
-import { FOODS, foodById, type Cuisine, type Food } from '../data/foods'
+import { FOODS, cuisineLabel, foodById, foodName, type Cuisine, type Food } from '../data/foods'
+import { t } from '../i18n'
 import { currentMeal, twMonth } from './date'
 import type { MealRecord } from './select'
 
@@ -49,15 +50,15 @@ function countByFood(list: readonly MealRecord[]): Map<string, number> {
  */
 function makeTitle(list: readonly MealRecord[], top: TopFood[], kinds: number): string {
   // 1. 單一冠軍且次數夠多
-  if (top.length === 1 && top[0].count >= 5) return `${top[0].food.name}鐵粉`
+  if (top.length === 1 && top[0].count >= 5) return t('report.titleFan', foodName(top[0].food))
   // 2. 吃得夠雜
-  if (kinds >= 8) return '雜食探險家'
+  if (kinds >= 8) return t('report.titleOmnivore')
   // 3. 宵夜時段夠多
   const late = list.filter((x) => currentMeal(x.at) === 'latenight').length
-  if (late >= 3) return '宵夜部正式成員'
+  if (late >= 3) return t('report.titleNight')
   // 4. 甜點夠多
   const sweet = list.filter((x) => foodById(x.food)?.sweet).length
-  if (sweet >= 3) return '甜點不算正餐派'
+  if (sweet >= 3) return t('report.titleSweet')
   // 5. 某一種料理類別占一半以上，且沒有並列
   const byCuisine = new Map<Cuisine, number>()
   for (const x of list) {
@@ -66,20 +67,18 @@ function makeTitle(list: readonly MealRecord[], top: TopFood[], kinds: number): 
   }
   const ranked = [...byCuisine.entries()].sort((a, b) => b[1] - a[1])
   if (ranked.length > 0 && ranked[0][1] * 2 >= list.length && (ranked.length === 1 || ranked[0][1] > ranked[1][1]))
-    return `${ranked[0][0]}派`
+    return t('report.titleCuisine', cuisineLabel(ranked[0][0]))
   // 6. 都不符合
-  return '隨遇而安'
+  return t('report.titleEasy')
 }
 
 /** 呆呆評語。句子裡的數字都來自真實紀錄 */
 function makeComment(top: TopFood[], kinds: number): string {
-  if (top.length === 1 && top[0].count >= 3) return `你這個月和${top[0].food.name}配對 ${top[0].count} 次，是認真的嗎？`
+  if (top.length === 1 && top[0].count >= 3)
+    return t('report.commentFan', foodName(top[0].food), top[0].count)
   if (top.length >= 2 && top[0].count >= 2)
-    return `${top
-      .slice(0, 2)
-      .map((t) => t.food.name)
-      .join('和')}同票，看來你自己也難分高下。`
-  return `這個月選過 ${kinds} 種，天天換口味。`
+    return t('report.commentTie', foodName(top[0].food), foodName(top[1].food))
+  return t('report.commentKinds', kinds)
 }
 
 /** 本月的口味報告 */

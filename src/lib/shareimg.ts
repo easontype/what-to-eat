@@ -63,22 +63,55 @@ function drawFit(
   ctx.drawImage(img, x, y, w, h)
 }
 
-/** 中文沒有空白可斷，逐字累積到寬度上限就換行 */
+/** 中日文的字 */
+const isCjk = (ch: string) => /[\u2E80-\u9FFF\uF900-\uFAFF\uFF00-\uFFEF]/.test(ch)
+
+/**
+ * 切成可以換行的單位：中文逐字、英文整個單字不切開。
+ * 英文版上線後，`Danbing (Taiwanese egg crepe)` 這種長名稱原本會從單字中間斷掉。
+ */
+function pieces(text: string): string[] {
+  const out: string[] = []
+  let word = ''
+  for (const ch of text) {
+    if (isCjk(ch) || /\s/.test(ch)) {
+      if (word) {
+        out.push(word)
+        word = ''
+      }
+      out.push(ch)
+    } else {
+      word += ch
+    }
+  }
+  if (word) out.push(word)
+  return out
+}
+
+/** 累積到寬度上限就換行。中文斷在字之間，英文斷在詞之間 */
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxLines: number): string[] {
   const lines: string[] = []
   let line = ''
-  for (const ch of text) {
-    if (ctx.measureText(line + ch).width > maxW && line) {
-      lines.push(line)
-      line = ch
+  for (const piece of pieces(text)) {
+    // 一行開頭不留空白
+    if (/^\s$/.test(piece)) {
+      if (line) line += piece
+      continue
+    }
+    if (ctx.measureText(line + piece).width > maxW && line.trim()) {
+      lines.push(line.trim())
+      line = piece
       if (lines.length === maxLines) break
     } else {
-      line += ch
+      line += piece
     }
   }
-  if (lines.length < maxLines && line) lines.push(line)
+  if (lines.length < maxLines && line.trim()) lines.push(line.trim())
   return lines
 }
+
+/** 有幾個字真的畫出來了（空白不算），用來判斷要不要再縮小 */
+const solid = (s: string) => [...s.replace(/\s+/g, '')].length
 
 /**
  * 畫一行（或兩行）置中文字，字太長就自動縮小再換行，保證不溢出。
@@ -98,7 +131,7 @@ function centerText(
   for (;;) {
     ctx.font = `${s}px ${FONT}`
     lines = wrap(ctx, text, maxW, maxLines)
-    const over = lines.join('').length < [...text].length
+    const over = solid(lines.join('')) < solid(text)
     if (!over || s <= min) break
     s = Math.max(min, Math.round(s * 0.88))
   }

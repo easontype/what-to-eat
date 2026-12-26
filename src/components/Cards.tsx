@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { t } from '../i18n'
 import type { CSSProperties, PointerEvent as RPointerEvent } from 'react'
-import type { Food } from '../data/foods'
+import { foodIntros, foodName, foodTags, type Food } from '../data/foods'
 import { FOOD_ART } from '../foods/FoodArt'
 
 export type Dir = 'yes' | 'no'
@@ -73,11 +73,11 @@ export function CardFace({ food, explore, intro }: { food: Food; explore?: boole
     <div className="card-face">
       {explore && <span className="explore-tag">{t('card.explore')}</span>}
       <div className="card-art">{Art ? <Art /> : null}</div>
-      <h2 className="card-name">{food.name}</h2>
-      <p className="card-intro">{intro ?? food.intros[0]}</p>
+      <h2 className="card-name">{foodName(food)}</h2>
+      <p className="card-intro">{intro ?? foodIntros(food)[0]}</p>
       <ul className="card-tags">
-        {food.tags.map((t) => (
-          <li key={t}>{t}</li>
+        {foodTags(food).map((tag) => (
+          <li key={tag}>{tag}</li>
         ))}
       </ul>
     </div>
@@ -276,7 +276,7 @@ export function MiniPick({ foods, onPick }: { foods: Food[]; onPick: (f: Food) =
         return (
           <button key={f.id} className="mini" onClick={() => onPick(f)}>
             {Art ? <Art /> : null}
-            <span>{f.name}</span>
+            <span>{foodName(f)}</span>
           </button>
         )
       })}

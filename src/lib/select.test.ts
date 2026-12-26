@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { FOODS, foodById, type Food } from '../data/foods'
+import {
+  FOODS,
+  cuisineLabel,
+  foodById,
+  foodIntros,
+  foodMapQuery,
+  foodName,
+  foodTags,
+  type Food,
+} from '../data/foods'
+import { getLang, setLang } from '../i18n'
 import {
   DECK_SIZE,
   DEFAULT_SETTINGS,
@@ -383,6 +393,80 @@ describe('食物卡資料', () => {
   })
 })
 
+describe('英文卡面（PRD 19.1、19.2）', () => {
+  it('74 張卡每一張都有英文名稱、三句自介、兩個標籤', () => {
+    for (const f of FOODS) {
+      expect(f.en, f.name).toBeTruthy()
+      expect(f.en.name.trim().length, f.name).toBeGreaterThan(0)
+      expect(f.en.intros, f.name).toHaveLength(3)
+      expect(new Set(f.en.intros).size, f.name).toBe(3)
+      expect(f.en.tags, f.name).toHaveLength(2)
+      for (const tag of f.en.tags) expect(tag.trim().length, f.name).toBeGreaterThan(0)
+    }
+  })
+
+  it('英文自介每句最多 36 個字元', () => {
+    for (const f of FOODS)
+      for (const line of f.en.intros) {
+        expect(line.length, f.en.name + '：' + line).toBeLessThanOrEqual(36)
+        expect(line.trim().length, f.en.name).toBeGreaterThan(0)
+      }
+  })
+
+  it('英文卡面裡不該留下中文', () => {
+    const cjk = /[一-鿿]/
+    for (const f of FOODS) {
+      expect(cjk.test(f.en.name), f.id).toBe(false)
+      expect(cjk.test(f.en.intros.join('')), f.id).toBe(false)
+      expect(cjk.test(f.en.tags.join('')), f.id).toBe(false)
+      expect(cjk.test(f.mapQuery.en), f.id).toBe(false)
+    }
+  })
+
+  it('英文名稱不重複，而且不是中文那一欄照抄', () => {
+    expect(new Set(FOODS.map((f) => f.en.name)).size).toBe(FOODS.length)
+    for (const f of FOODS) expect(f.en.name, f.id).not.toBe(f.name)
+  })
+
+  it('英文自介也不寫年齡、身材、外貌，不攻擊任何飲食', () => {
+    const banned = ['years old', 'skinny', 'fat', 'ugly', 'diet', 'calorie', 'disgusting', 'gross']
+    for (const f of FOODS)
+      for (const line of f.en.intros)
+        for (const w of banned) expect(line.toLowerCase(), f.id).not.toContain(w)
+  })
+
+  it('語言切換之後，取用口回傳的是另一種語言', () => {
+    const ramen = foodById('ramen')!
+    const before = getLang()
+    setLang('zh')
+    expect(foodName(ramen)).toBe(ramen.name)
+    expect(foodIntros(ramen)[0]).toBe(ramen.intros[0])
+    expect(foodTags(ramen)[0]).toBe(ramen.tags[0])
+    expect(foodMapQuery(ramen)).toBe(ramen.mapQuery.zh)
+    setLang('en')
+    expect(foodName(ramen)).toBe(ramen.en.name)
+    expect(foodIntros(ramen)[0]).toBe(ramen.en.intros[0])
+    expect(foodTags(ramen)[0]).toBe(ramen.en.tags[0])
+    expect(foodMapQuery(ramen)).toBe(ramen.mapQuery.en)
+    setLang(before)
+  })
+
+  it('10 種料理類別兩種語言都翻得出來，英文那邊沒有中文', () => {
+    const cuisines = [...new Set(FOODS.map((f) => f.cuisine))]
+    expect(cuisines).toHaveLength(10)
+    const before = getLang()
+    for (const c of cuisines) {
+      setLang('zh')
+      expect(cuisineLabel(c)).toBe(c)
+      setLang('en')
+      const label = cuisineLabel(c)
+      expect(label.trim().length, c).toBeGreaterThan(0)
+      expect(/[一-鿿]/.test(label), c).toBe(false)
+    }
+    setLang(before)
+  })
+})
+
 describe('食物圖', () => {
   it('每張卡都有對應的圖，也沒有多餘的圖', async () => {
     const { FOOD_ART } = await import('../foods/FoodArt')
@@ -483,8 +567,11 @@ describe('地圖連結', () => {
     expect(u).toBe('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('附近 拉麵'))
     expect(u).not.toMatch(/lat|lng|location/)
   })
-  it('36 張卡都有地圖搜尋詞', () => {
-    for (const f of FOODS) expect(f.mapQuery.length, f.name).toBeGreaterThan(0)
+  it('每張卡兩種語言的地圖搜尋詞都不是空的', () => {
+    for (const f of FOODS) {
+      expect(f.mapQuery.zh.trim().length, f.name + ' zh').toBeGreaterThan(0)
+      expect(f.mapQuery.en.trim().length, f.name + ' en').toBeGreaterThan(0)
+    }
   })
 })
 
