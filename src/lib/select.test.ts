@@ -19,6 +19,8 @@ import {
 } from './select'
 import { currentMeal, daysBetween, twDate, twMonth, withinDays } from './date'
 import { migrate, parseImport, prune, SCHEMA_VERSION } from './storage'
+import { FOOD_CODES, parseRoute, proposalText, proposalUrl } from './share'
+import { REPORT_MIN, buildReport, monthMeals } from './report'
 
 const NOW = Date.parse('2026-12-25T06:00:00Z') // 台灣時間 2026-12-25 14:00（午餐）
 const S = (over: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, ...over })
@@ -419,5 +421,158 @@ describe('地圖連結', () => {
   })
   it('36 張卡都有地圖搜尋詞', () => {
     for (const f of FOODS) expect(f.mapQuery.length, f.name).toBeGreaterThan(0)
+  })
+})
+
+describe('提案連結（PRD 8.1）', () => {
+  it('合法的食物代碼解析得出來', () => {
+    const r = parseRoute('#/eat/ramen')
+    expect(r.kind).toBe('eat')
+    expect(r.kind === 'eat' && r.food.name).toBe('拉麵')
+  })
+
+  it('大小寫不同也認得', () => {
+    expect(parseRoute('#/eat/Ramen').kind).toBe('eat')
+  })
+
+  it('不在白名單的代碼一律導回首頁', () => {
+    for (const bad of [
+      '#/eat/nope',
+      '#/eat/',
+      '#/eat/ramen/extra',
+      '#/eat/ramen?x=1',
+      '#/eat/__proto__',
+      '#/eat/constructor',
+      '#/eat/toString',
+      '#/eat/' + encodeURIComponent('<img src=x onerror=alert(1)>'),
+      '#/eat/<script>',
+      '#/eat/' + 'a'.repeat(200),
+      '#/dev/ad',
+      '#',
+      '',
+    ]) {
+      expect(parseRoute(bad).kind, bad).toBe('home')
+    }
+  })
+
+  it('開發用的角色對照頁還認得', () => {
+    expect(parseRoute('#/dev/characters').kind).toBe('dev')
+  })
+
+  it('白名單就是 36 張卡的代碼', () => {
+    expect([...FOOD_CODES].sort()).toEqual(FOODS.map((f) => f.id).sort())
+    expect(FOOD_CODES).toHaveLength(36)
+  })
+
+  it('連結只帶食物代碼，換掉舊的 hash，不帶其他資料', () => {
+    const u = proposalUrl('ramen', 'https://example.com/app/?a=1#/eat/sushi')
+    expect(u).toBe('https://example.com/app/?a=1#/eat/ramen')
+    expect(u).not.toMatch(/name|meal|pocket|history/)
+  })
+
+  it('代碼不在白名單時不組連結，原樣回傳', () => {
+    expect(proposalUrl('nope', 'https://example.com/')).toBe('https://example.com/')
+  })
+
+  it('分享文字照 PRD 的句型', () => {
+    expect(proposalText('拉麵')).toBe('我想吃拉麵，你想嗎？')
+  })
+})
+
+describe('口味報告（PRD 7.4）', () => {
+  /** 本月的一筆用餐紀錄 */
+  const R = (food: string, day: number, over: Partial<MealRecord> = {}): MealRecord => {
+    const at = Date.parse(`2026-12-${String(day).padStart(2, '0')}T06:00:00Z`)
+    return { food, at, date: twDate(at), ...over }
+  }
+
+  it('本月不足 5 次時不開放，並說還差幾次', () => {
+    const r = buildReport([R('ramen', 1), R('sushi', 2)], NOW)
+    expect(r.ready).toBe(false)
+    expect(r.count).toBe(2)
+    expect(r.need).toBe(3)
+    expect(r.title).toBe('')
+  })
+
+  it('滿 5 次就開放', () => {
+    const meals = [R('ramen', 1), R('sushi', 2), R('curry', 3), R('pizza', 4), R('salad', 5)]
+    const r = buildReport(meals, NOW)
+    expect(r.ready).toBe(true)
+    expect(r.need).toBe(0)
+    expect(r.kinds).toBe(5)
+  })
+
+  it('只算台灣時間的自然月，上個月和下個月都不算', () => {
+    const last = Date.parse('2026-11-30T20:00:00Z') // 台灣時間 12-01 04:00，算 12 月
+    const nov = Date.parse('2026-11-30T10:00:00Z') // 台灣時間 11-30，算 11 月
+    const meals: MealRecord[] = [
+      { food: 'ramen', at: last, date: twDate(last) },
+      { food: 'ramen', at: nov, date: twDate(nov) },
+    ]
+    expect(monthMeals(meals, NOW)).toHaveLength(1)
+    expect(buildReport(meals, NOW).count).toBe(1)
+  })
+
+  it('「後來沒吃」的那幾筆不算進去', () => {
+    const meals = [
+      R('ramen', 1),
+      R('ramen', 2, { undone: true }),
+      R('sushi', 3),
+      R('curry', 4),
+      R('pizza', 5),
+      R('salad', 6),
+    ]
+    const r = buildReport(meals, NOW)
+    expect(r.count).toBe(5)
+    // 五筆各一次，全部同票並列
+    expect(r.top.map((t) => t.food.id).sort()).toEqual(['curry', 'pizza', 'ramen', 'salad', 'sushi'])
+  })
+
+  it('同票並列，不任意指定第一名', () => {
+    const meals = [R('ramen', 1), R('ramen', 2), R('sushi', 3), R('sushi', 4), R('curry', 5)]
+    const r = buildReport(meals, NOW)
+    expect(r.top).toHaveLength(2)
+    expect(r.top.map((t) => t.food.id).sort()).toEqual(['ramen', 'sushi'])
+    expect(r.top.every((t) => t.count === 2)).toBe(true)
+  })
+
+  it('評語裡的數字來自真實紀錄', () => {
+    const meals = [R('ramen', 1), R('ramen', 2), R('ramen', 3), R('ramen', 4), R('ramen', 5), R('ramen', 6)]
+    const r = buildReport(meals, NOW)
+    expect(r.top[0].count).toBe(6)
+    expect(r.comment).toBe('你這個月和拉麵配對 6 次，是認真的嗎？')
+    expect(r.title).toBe('拉麵鐵粉')
+  })
+
+  it('同一份紀錄永遠得到同一個稱號', () => {
+    const meals = [R('ramen', 1), R('sushi', 2), R('curry', 3), R('pizza', 4), R('salad', 5)]
+    const a = buildReport(meals, NOW)
+    const b = buildReport([...meals].reverse(), NOW)
+    expect(a.title).toBe(b.title)
+    expect(a.comment).toBe(b.comment)
+  })
+
+  it('吃得夠雜會拿到雜食稱號', () => {
+    const ids = ['ramen', 'sushi', 'curry', 'pizza', 'salad', 'burger', 'pasta', 'dumpling']
+    const r = buildReport(
+      ids.map((id, i) => R(id, i + 1)),
+      NOW,
+    )
+    expect(r.kinds).toBe(8)
+    expect(r.title).toBe('雜食探險家')
+  })
+
+  it('報告不提熱量、健康或身材', () => {
+    const meals = [R('ramen', 1), R('ramen', 2), R('ramen', 3), R('sushi', 4), R('curry', 5)]
+    const r = buildReport(meals, NOW)
+    const text = r.title + r.comment
+    for (const w of ['熱量', '卡路里', '健康', '身材', '減肥', '瘦']) expect(text).not.toContain(w)
+  })
+
+  it('沒有任何紀錄時不會爆掉', () => {
+    const r = buildReport([], NOW)
+    expect(r.count).toBe(0)
+    expect(r.top).toEqual([])
+    expect(r.need).toBe(REPORT_MIN)
   })
 })

@@ -40,7 +40,8 @@ node scripts/make-artifact.mjs      # 打包成 artifact.html（發佈成私人�
 - M1 真機測試完成，回報 3 個待修問題（素食選項不直觀、重設學習沒反應、重設要加確認），見 `TODO-M2.md`。
 - **M2 A 段完成**：素食改「只吃素」獨立區塊、重設學習改用 `learningResetAt` 時間戳、重設加兩段式確認。37 項測試。
 - **M2 B1 完成**：口袋名單。店名使用者自己打，存在本機 `pocket`，免費版 5 家，滿了不擠掉舊的。48 項測試。
-- M2 B 剩下：預留廣告位、結果圖、提案連結、口味報告、PWA、隱私說明。
+- **M2 B2、B3 完成**：底部 50px 廣告位（只佔位置）、1080×1350 分享圖（前端 canvas）、`#/eat/<代碼>` 提案連結（白名單驗證）、口味報告（第四個分頁）。66 項測試。
+- M2 剩下：PWA、隱私說明（產品負責人指定暫緩）。
 - 公開網址暫緩（產品負責人決定）。網頁廣告要 AdSense、需本人申請且先有公開網址，所以廣告位只預留空間不接。
 
 ## 檔案地圖
@@ -57,10 +58,17 @@ node scripts/make-artifact.mjs      # 打包成 artifact.html（發佈成私人�
 | `src/lib/storage.ts` | IndexedDB、資料升級、匯出匯入 |
 | `src/lib/date.ts` | 台灣時間的日期與餐期 |
 | `src/lib/maps.ts` | Google Maps URLs |
+| `src/lib/report.ts` | 口味報告（7.4）：本月統計、稱號、呆呆評語。純計算，可測試 |
+| `src/lib/share.ts` | 提案連結：`#/eat/<代碼>` 的白名單解析與組連結。純字串，可測試 |
+| `src/lib/shareimg.ts` | 1080×1350 分享圖：把畫面上的 SVG 序列化後畫到 canvas |
+| `src/components/SharePanel.tsx`、`ShareArt.tsx` | 分享區塊與畫在畫面外的圖片素材 |
+| `src/screens/Report.tsx` | 口味報告畫面 |
 | `src/lib/select.test.ts` | 全部的測試 |
 | `src/screens/Records.tsx`、`SettingsScreen.tsx` | 紀錄頁、設定頁 |
 | `src/screens/DevCharacters.tsx` | `#/dev/characters` 對照頁，正式版不公開 |
 | `public/dev-frame.html` | `/dev-frame.html`，用 360 / 390 兩個框檢查手機寬度，正式版要移除 |
+
+開發用網址：`#/dev/characters` 角色對照頁、`#/dev/ad` 把預留的廣告位畫出外框。
 
 ## 不要做
 

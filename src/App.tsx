@@ -7,6 +7,7 @@ import {
   FlyAway,
   IconBook,
   IconBowl,
+  IconChart,
   IconGear,
   IconMap,
   IconNo,
@@ -16,11 +17,14 @@ import {
   prefersReduced,
   type Dir,
 } from './components/Cards'
+import SharePanel from './components/SharePanel'
 import DevCharacters from './screens/DevCharacters'
 import Records from './screens/Records'
+import Report from './screens/Report'
 import SettingsScreen from './screens/SettingsScreen'
 import { twDate } from './lib/date'
 import { copyText, mapsUrl, searchText, shopMapsUrl } from './lib/maps'
+import { parseRoute, proposalText, proposalUrl, type Route } from './lib/share'
 import {
   addShop,
   buildDeck,
@@ -44,7 +48,7 @@ import {
 } from './lib/storage'
 import './App.css'
 
-type Tab = 'swipe' | 'records' | 'settings'
+type Tab = 'swipe' | 'records' | 'report' | 'settings'
 
 const DIET: { key: keyof Settings; label: string }[] = [
   { key: 'noBeef', label: '不吃牛' },
@@ -68,7 +72,7 @@ function makeRound(d: AppData): RoundState {
 }
 
 export default function App() {
-  const [dev, setDev] = useState(() => location.hash === '#/dev/characters')
+  const [route, setRoute] = useState<Route>(() => parseRoute(location.hash))
   const [state, setState] = useState<AppData | null>(null)
   const [tab, setTab] = useState<Tab>('swipe')
   const [flyAway, setFlyAway] = useState<{ food: Food; dir: Dir; fromX: number; seq: number } | null>(null)
@@ -78,9 +82,11 @@ export default function App() {
   /** 正在問「吃哪一家？」的那一餐（用餐紀錄的 at）。null＝沒在問 */
   const [askShop, setAskShop] = useState<number | null>(null)
   const [shopInput, setShopInput] = useState('')
+  /** 配對頁的「問問對方想不想吃」有沒有展開 */
+  const [shareOpen, setShareOpen] = useState(false)
 
   useEffect(() => {
-    const f = () => setDev(location.hash === '#/dev/characters')
+    const f = () => setRoute(parseRoute(location.hash))
     addEventListener('hashchange', f)
     return () => removeEventListener('hashchange', f)
   }, [])
@@ -107,7 +113,7 @@ export default function App() {
     [round],
   )
 
-  if (dev) return <DevCharacters />
+  if (route.kind === 'dev') return <DevCharacters />
   if (!data) return <main className="wrap loading">載入中…</main>
 
   /* ---------- 共用 ---------- */
@@ -121,7 +127,14 @@ export default function App() {
   const newRound = () => {
     setFlyAway(null)
     setSay('')
+    setShareOpen(false)
     setRound(makeRound(cur()))
+  }
+
+  /** 把 #/eat/… 從網址拿掉，不留一個空的 # */
+  const clearRoute = () => {
+    history.replaceState(null, '', location.pathname + location.search)
+    setRoute({ kind: 'home' })
   }
 
   const changeSettings = (part: Partial<Settings>) => {
@@ -218,17 +231,40 @@ export default function App() {
 
   /* ---------- 結果 ---------- */
 
-  const accept = () => {
+  /** 記下這一餐，接著問「吃哪一家？」 */
+  const recordMeal = (foodId: string, round: RoundState) => {
     const data = cur()
-    const round = data.current_round
-    if (!round?.result) return
     const at = Date.now()
-    const meal: MealRecord = { food: round.result.food, at, date: twDate(at) }
-    save({ meals: [...data.meals, meal], current_round: { ...round, phase: 'accepted' } })
-    // 多問一句「吃哪一家？」。先帶上次那家，大多數時候直接按記起來就好。
-    setShopInput(lastShop(data.pocket, round.result.food)?.name ?? '')
+    const meal: MealRecord = { food: foodId, at, date: twDate(at) }
+    setShareOpen(false)
+    save({ meals: [...data.meals, meal], current_round: round })
+    // 先帶上次那家，大多數時候直接按記起來就好。
+    setShopInput(lastShop(data.pocket, foodId)?.name ?? '')
     setAskShop(at)
     if (!data.settings.askedDislikes) setAskDislikes(true)
+  }
+
+  const accept = () => {
+    const round = cur().current_round
+    if (!round?.result) return
+    recordMeal(round.result.food, { ...round, phase: 'accepted' })
+  }
+
+  /** 收到提案時按「好，就吃這個」：直接進下一步，不用再滑一輪 */
+  const acceptProposal = (foodId: string) => {
+    clearRoute()
+    setTab('swipe')
+    recordMeal(foodId, {
+      deck: [foodId],
+      idx: 0,
+      picks: ['yes'],
+      explore: [],
+      phase: 'accepted',
+      finalists: [],
+      swapped: true,
+      result: { food: foodId, rescue: false, backTo: 'swiping', backIdx: 0 },
+      at: Date.now(),
+    })
   }
 
   /** 把店名存進這一餐，順便放進口袋名單 */
@@ -262,6 +298,7 @@ export default function App() {
 
   const rethink = () => {
     if (!round?.result) return
+    setShareOpen(false)
     setRound({ ...round, phase: round.result.backTo, idx: round.result.backIdx, result: undefined })
   }
 
@@ -270,6 +307,7 @@ export default function App() {
     const data = cur()
     const round = data.current_round
     if (!round?.result || round.swapped) return
+    setShareOpen(false)
     const current = round.result.food
     const roundFoods = round.deck.map(foodById).filter(Boolean) as Food[]
     const others = roundFoods.filter((f, i) => round.picks[i] === 'yes' && f.id !== current)
@@ -286,6 +324,7 @@ export default function App() {
 
   const eatAgain = (foodId: string) => {
     setTab('swipe')
+    setShareOpen(false)
     setRound({
       deck: [foodId],
       idx: 0,
@@ -365,13 +404,17 @@ export default function App() {
 
   /* ---------- 版面 ---------- */
 
+  // 廣告位平常看不見（只佔位置）。要檢查版面時開 #/dev/ad 就會畫出外框。
+  const adDebug = location.hash === '#/dev/ad'
+
   const nav = (
     <nav className="tabs" aria-label="主要導覽">
       {(
         [
           ['swipe', '滑卡', <IconBowl key="a" />],
           ['records', '紀錄', <IconBook key="b" />],
-          ['settings', '設定', <IconGear key="c" />],
+          ['report', '口味', <IconChart key="c" />],
+          ['settings', '設定', <IconGear key="d" />],
         ] as [Tab, string, ReactNode][]
       ).map(([k, label, icon]) => (
         <button
@@ -395,11 +438,55 @@ export default function App() {
           {toast}
         </p>
       )}
-      {nav}
+      <div className="bottom">
+        {/* 預留的廣告位：只佔位置，網頁版不放廣告（DECISIONS.md）。
+            加 #/dev/ad 會顯示外框，方便檢查有沒有跑版。 */}
+        <div className={'ad-slot' + (adDebug ? ' ad-slot-dev' : '')} aria-hidden="true">
+          {adDebug && <span>廣告位 50px（網頁版不顯示）</span>}
+        </div>
+        {nav}
+      </div>
     </main>
   )
 
+  /* 收到提案：網址是 #/eat/<食物代碼>。代碼不在白名單就已經在 parseRoute 擋掉，導回首頁 */
+  if (route.kind === 'eat') {
+    const food = route.food
+    const Art = FOOD_ART[food.id]
+    return shell(
+      <section className="screen">
+        <h1 className="big">有人想和你吃{food.name}</h1>
+        <p className="lead">{food.intro}</p>
+        <div className="match-stage">
+          <Sheep mood="shy" size={96} />
+          <div className="match-food">{Art ? <Art /> : null}</div>
+          <Hippo mood="happy" size={96} />
+        </div>
+        <div className="match-tags">
+          <span>{food.tags[0]}</span>
+          <span>{food.tags[1]}</span>
+        </div>
+        <button className="btn-primary" onClick={() => acceptProposal(food.id)}>
+          好，就吃這個
+        </button>
+        <button
+          className="btn-text"
+          onClick={() => {
+            clearRoute()
+            setTab('swipe')
+            newRound()
+          }}
+        >
+          想想別的
+        </button>
+        <p className="note">這個連結只帶了一個食物代碼，沒有附上任何人的姓名、紀錄或偏好設定。</p>
+      </section>,
+    )
+  }
+
   if (tab === 'records') return shell(<Records meals={data.meals} onToggleUndone={toggleUndone} onAgain={eatAgain} />)
+
+  if (tab === 'report') return shell(<Report meals={data.meals} onToast={setToast} onAgain={eatAgain} />)
 
   if (tab === 'settings')
     return shell(
@@ -461,7 +548,22 @@ export default function App() {
               換一個
             </button>
           )}
+          <button className="btn-text" onClick={() => setShareOpen(!shareOpen)}>
+            {shareOpen ? '不問了' : '問問對方想不想吃'}
+          </button>
         </div>
+        {shareOpen && (
+          <SharePanel
+            foodId={food.id}
+            heading="今天想吃這個"
+            badge={food.name}
+            lead={proposalText(food.name)}
+            filename={`今天吃什麼-${food.name}`}
+            text={proposalText(food.name)}
+            url={proposalUrl(food.id, location.href)}
+            onToast={setToast}
+          />
+        )}
       </section>,
     )
   }
@@ -566,10 +668,25 @@ export default function App() {
           >
             複製搜尋文字
           </button>
+          <button className="btn-text" onClick={() => setShareOpen(!shareOpen)}>
+            {shareOpen ? '收起分享圖' : '分享這一餐'}
+          </button>
           <button className="btn-text" onClick={newRound}>
             再滑一輪
           </button>
         </div>
+        {shareOpen && (
+          <SharePanel
+            foodId={food.id}
+            heading="今天就吃這個"
+            badge={food.name}
+            lead={proposalText(food.name)}
+            filename={`今天吃什麼-${food.name}`}
+            text={proposalText(food.name)}
+            url={proposalUrl(food.id, location.href)}
+            onToast={setToast}
+          />
+        )}
       </section>,
     )
   }

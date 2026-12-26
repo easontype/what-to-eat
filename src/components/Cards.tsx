@@ -48,6 +48,13 @@ export function IconGear() {
     </svg>
   )
 }
+export function IconChart() {
+  return (
+    <svg viewBox="0 0 24 24" className="icon" aria-hidden="true">
+      <path d="M4 20V10M10 20V5M16 20v-7M22 20H3" />
+    </svg>
+  )
+}
 export function IconMap() {
   return (
     <svg viewBox="0 0 24 24" className="icon" aria-hidden="true">

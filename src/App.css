@@ -37,8 +37,9 @@
 .deck {
   position: relative;
   flex: 1 1 auto;
-  min-height: 330px;
-  margin-bottom: 26px;
+  /* 留了 50px 廣告位之後，360×640 這種矮螢幕才不會多出一截捲動 */
+  min-height: 292px;
+  margin-bottom: 20px;
   touch-action: pan-y;
 }
 .card {
@@ -375,22 +376,39 @@
   border-radius: 14px;
 }
 
-/* ---- 底部導覽 ---- */
+/* ---- 底部：預留廣告位 + 導覽 ---- */
+/* 廣告位 50px + 導覽約 68px，內容要讓開這一段 */
 .wrap {
-  padding-bottom: 86px;
+  padding-bottom: 134px;
 }
-.tabs {
+.bottom {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
+  z-index: 60;
+}
+/* 預留的 AdMob 橫幅位置。網頁版永遠不放廣告，這裡只是先佔住高度，
+   之後在 App 版塞橫幅才不會整個跑版（DECISIONS.md）。 */
+.ad-slot {
+  height: 50px;
+  background: var(--bg);
+}
+.ad-slot-dev {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  place-items: center;
+  font-size: 13px;
+  opacity: 0.6;
+  outline: 3px dashed var(--line);
+  outline-offset: -3px;
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
   gap: 0;
   background: var(--card);
   border-top: 3.5px solid var(--line);
-  padding: 6px max(8px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-bottom));
-  z-index: 60;
+  padding: 6px max(4px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-bottom));
 }
 .tab {
   min-height: 52px;
@@ -647,7 +665,7 @@
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 96px;
+  bottom: 146px;
   transform: translateX(-50%);
   background: var(--line);
   color: #fff;
@@ -657,4 +675,74 @@
   z-index: 70;
   max-width: 92vw;
   text-align: center;
+}
+
+/* ---- 分享圖 ---- */
+/* 素材區：畫到 PNG 之前，SVG 要先真的在畫面上存在，但不該被看到 */
+.share-src {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  width: 200px;
+  pointer-events: none;
+}
+.share {
+  width: 100%;
+  margin-top: 10px;
+}
+.share .chips {
+  justify-content: center;
+}
+.share-img {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  margin: 10px auto 0;
+  border: 3px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+.share-acts {
+  margin-top: 10px;
+}
+
+/* ---- 口味報告 ---- */
+.title-badge {
+  display: inline-block;
+  font-size: 30px;
+  line-height: 1.2;
+  margin: 2px 0 6px;
+  padding: 2px 16px;
+  border: 3px solid var(--line);
+  border-radius: 999px;
+  background: var(--yellow);
+  box-shadow: 0 4px 0 var(--line);
+  overflow-wrap: anywhere;
+}
+.report-art {
+  display: grid;
+  place-items: center;
+  margin: 8px 0;
+}
+.report-art .ch {
+  margin: 6px 0;
+}
+.report-art > svg.food-art {
+  width: 56%;
+  max-width: 200px;
+}
+.report-nums {
+  font-size: 17px;
+}
+.report-nums b {
+  font-weight: 400;
+  opacity: 0.8;
+}
+.say-box {
+  border: 3px dashed var(--line);
+  border-radius: 16px;
+  padding: 10px 12px;
+  margin: 12px 0;
+  font-size: 16px;
 }

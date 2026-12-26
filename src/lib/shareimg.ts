@@ -1,0 +1,222 @@
+// 結果分享圖：1080×1350 PNG，完全在手機上畫，不需要伺服器。
+// 作法：把畫面上現成的 SVG（食物、黏黏、呆呆）序列化成圖片，再畫到 canvas 上。
+// 不帶日期、時間、位置或不吃設定（PRD 7.4）。
+
+export const SHARE_W = 1080
+export const SHARE_H = 1350
+
+const BG = '#fff6e6'
+const CARD = '#fffdf7'
+const LINE = '#6b463f'
+const INK = '#5a3b36'
+const YELLOW = '#f8d98a'
+const FONT = "Huninn, 'PingFang TC', 'Noto Sans TC', sans-serif"
+
+/**
+ * 把畫面上的 SVG 變成可以畫到 canvas 的圖片網址。
+ * viewBox 往外撐一點：角色靠 CSS 的 overflow: visible 才沒被切到，
+ * 單獨變成圖片時沒有 CSS，不撐開就會缺一角。
+ */
+function svgToUrl(svg: SVGSVGElement, pad = 14): string | null {
+  try {
+    const clone = svg.cloneNode(true) as SVGSVGElement
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
+    clone.removeAttribute('class')
+    clone.removeAttribute('style')
+    const vb = (clone.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number)
+    if (vb.length === 4 && vb.every((n) => Number.isFinite(n))) {
+      clone.setAttribute('viewBox', `${vb[0] - pad} ${vb[1] - pad} ${vb[2] + pad * 2} ${vb[3] + pad * 2}`)
+      clone.setAttribute('width', String(vb[2] + pad * 2))
+      clone.setAttribute('height', String(vb[3] + pad * 2))
+    }
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(clone))
+  } catch {
+    return null
+  }
+}
+
+function loadImage(url: string): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const img = new Image()
+    img.onload = () => resolve(img)
+    img.onerror = () => resolve(null)
+    img.src = url
+  })
+}
+
+/** 等比縮放塞進一個框裡，畫在框的正中央（底部對齊用 bottom: true） */
+function drawFit(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  box: { x: number; y: number; w: number; h: number },
+  bottom = false,
+) {
+  const iw = img.naturalWidth || box.w
+  const ih = img.naturalHeight || box.h
+  const s = Math.min(box.w / iw, box.h / ih)
+  const w = iw * s
+  const h = ih * s
+  const x = box.x + (box.w - w) / 2
+  const y = bottom ? box.y + box.h - h : box.y + (box.h - h) / 2
+  ctx.drawImage(img, x, y, w, h)
+}
+
+/** 中文沒有空白可斷，逐字累積到寬度上限就換行 */
+function wrap(ctx: CanvasRenderingContext2D, text: string, maxW: number, maxLines: number): string[] {
+  const lines: string[] = []
+  let line = ''
+  for (const ch of text) {
+    if (ctx.measureText(line + ch).width > maxW && line) {
+      lines.push(line)
+      line = ch
+      if (lines.length === maxLines) break
+    } else {
+      line += ch
+    }
+  }
+  if (lines.length < maxLines && line) lines.push(line)
+  return lines
+}
+
+/**
+ * 畫一行（或兩行）置中文字，字太長就自動縮小再換行，保證不溢出。
+ * 回傳最後一行的底部 y。
+ */
+function centerText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  y: number,
+  size: number,
+  maxW: number,
+  opts: { color?: string; maxLines?: number; min?: number } = {},
+): number {
+  const { color = INK, maxLines = 2, min = 28 } = opts
+  let s = size
+  let lines = []
+  for (;;) {
+    ctx.font = `${s}px ${FONT}`
+    lines = wrap(ctx, text, maxW, maxLines)
+    const over = lines.join('').length < [...text].length
+    if (!over || s <= min) break
+    s = Math.max(min, Math.round(s * 0.88))
+  }
+  ctx.fillStyle = color
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'alphabetic'
+  const lh = Math.round(s * 1.25)
+  lines.forEach((l, i) => ctx.fillText(l, SHARE_W / 2, y + i * lh))
+  return y + (lines.length - 1) * lh
+}
+
+function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  ctx.beginPath()
+  ctx.moveTo(x + r, y)
+  ctx.arcTo(x + w, y, x + w, y + h, r)
+  ctx.arcTo(x + w, y + h, x, y + h, r)
+  ctx.arcTo(x, y + h, x, y, r)
+  ctx.arcTo(x, y, x + w, y, r)
+  ctx.closePath()
+}
+
+export type ShareSpec = {
+  /** 上方標題，例如「配對成功！」或「口味報告」 */
+  heading: string
+  /** 中間的大字，例如食物名稱或口味稱號 */
+  badge: string
+  /** 大字下面的一行小字 */
+  lead?: string
+  foodSvg?: SVGSVGElement | null
+  sheepSvg?: SVGSVGElement | null
+  hippoSvg?: SVGSVGElement | null
+}
+
+/** 畫出 1080×1350 的 PNG。畫不出來時回傳 null，由畫面顯示備案 */
+export async function makeShareImage(spec: ShareSpec): Promise<Blob | null> {
+  const canvas = document.createElement('canvas')
+  canvas.width = SHARE_W
+  canvas.height = SHARE_H
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+
+  // 字型還沒載好就畫，會變成系統預設字。等一下再畫。
+  try {
+    await document.fonts?.ready
+  } catch {
+    /* 沒有 fonts API 就直接畫 */
+  }
+
+  ctx.fillStyle = BG
+  ctx.fillRect(0, 0, SHARE_W, SHARE_H)
+  ctx.fillStyle = CARD
+  ctx.strokeStyle = LINE
+  ctx.lineWidth = 12
+  roundRect(ctx, 36, 36, SHARE_W - 72, SHARE_H - 72, 56)
+  ctx.fill()
+  ctx.stroke()
+
+  const maxW = SHARE_W - 200
+  centerText(ctx, spec.heading, 182, 86, maxW, { maxLines: 1, min: 48 })
+
+  // 食物圖的 viewBox 已經貼著圖形，不用再撐；角色要撐，不然耳朵和手會被切掉
+  const [food, sheep, hippo] = await Promise.all(
+    ([[spec.foodSvg, 0], [spec.sheepSvg, 12], [spec.hippoSvg, 12]] as const).map(async ([el, pad]) => {
+      if (!el) return null
+      const url = svgToUrl(el, pad)
+      return url ? loadImage(url) : null
+    }),
+  )
+
+  // 底部留到 696：大字的字身高約 104，從 830 的基線往上算是 726，才不會疊到圖
+  if (food) drawFit(ctx, food, { x: 190, y: 196, w: 700, h: 500 })
+
+  // 大字底下畫一條黃色底線，和 App 裡的標籤同一個味道。
+  // 字長到要換行時就不畫，免得底線只襯到第一行。
+  ctx.font = `104px ${FONT}`
+  const bw = ctx.measureText(spec.badge).width
+  if (bw <= maxW) {
+    ctx.fillStyle = YELLOW
+    ctx.fillRect(SHARE_W / 2 - bw / 2 - 16, 808, bw + 32, 26)
+  }
+  const badgeBottom = centerText(ctx, spec.badge, 830, 104, maxW, { maxLines: 2, min: 56 })
+  if (spec.lead) centerText(ctx, spec.lead, badgeBottom + 68, 46, maxW, { maxLines: 2, min: 30 })
+
+  // 角色站在底部兩側，和產品名稱同一條線上
+  const base = { y: 938, h: 330, w: 300 }
+  if (sheep) drawFit(ctx, sheep, { x: 72, y: base.y, w: base.w, h: base.h }, true)
+  if (hippo) drawFit(ctx, hippo, { x: SHARE_W - 72 - base.w, y: base.y, w: base.w, h: base.h }, true)
+
+  ctx.font = `52px ${FONT}`
+  ctx.fillStyle = LINE
+  ctx.textAlign = 'center'
+  ctx.fillText('今天吃什麼', SHARE_W / 2, 1306)
+
+  return new Promise((resolve) => {
+    try {
+      canvas.toBlob((b) => resolve(b), 'image/png')
+    } catch {
+      resolve(null)
+    }
+  })
+}
+
+/** 優先走手機的系統分享。不支援、或使用者取消時回傳 false */
+export async function shareImageFile(blob: Blob, filename: string, text: string, url: string): Promise<boolean> {
+  try {
+    const file = new File([blob], filename, { type: 'image/png' })
+    const nav = navigator as Navigator & { canShare?: (d: unknown) => boolean }
+    if (!nav.share || !nav.canShare?.({ files: [file] })) return false
+    await nav.share({ files: [file], text, url })
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function blobToDataUrl(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader()
+    r.onload = () => resolve(String(r.result))
+    r.onerror = () => reject(r.error)
+    r.readAsDataURL(blob)
+  })
+}
