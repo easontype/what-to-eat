@@ -59,7 +59,12 @@ node scripts/make-artifact.mjs      # 打包成 artifact.html（發佈成私人�
 - **上線前還缺，五項全部要產品負責人出手**：公開網址（卡著上架／廣告／真機測試）、角色名稱查重、
   真機與多瀏覽器測試（LINE 內建瀏覽器／Android Chrome／iPhone Safari／360px／大字體／關閉動畫）、
   20 人使用兩週、45 秒上手實測。程式面 PRD 第 15 節 12 項必測情境有 11 項有自動測試。
-- 公開網址暫緩（產品負責人決定）。網頁廣告要 AdSense、需本人申請且先有公開網址，所以廣告位只預留空間不接。
+- **公開網址完成（2026-12-26）**：<https://aibazhaocat.com/what-to-eat/>
+  repo `easontype/what-to-eat`（公開），Pages 來源是 `gh-pages` 分支。
+  重新部署：`npm run build` 後把 `dist` 推到 `gh-pages`（見 `scripts/` 旁的 `deploy.yml`）。
+  `.github/workflows/deploy.yml` 已寫好但**還沒推上去**，gh 的 token 缺 `workflow` 權限；
+  產品負責人執行 `gh auth refresh -s workflow` 後即可推，之後推 main 就自動部署。
+- 原本「公開網址暫緩」已解除。網頁廣告要 AdSense、需本人申請且先有公開網址，所以廣告位只預留空間不接。
 
 ## 檔案地圖
 
