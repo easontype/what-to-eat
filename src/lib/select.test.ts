@@ -323,10 +323,10 @@ describe('食物卡資料', () => {
     expect(new Set(FOODS.map((f) => f.name)).size).toBe(FOODS.length)
   })
 
-  it('每一種料理類別至少 2 張', () => {
+  it('每一種料理類別至少 6 張', () => {
     const n = new Map<string, number>()
     for (const f of FOODS) n.set(f.cuisine, (n.get(f.cuisine) ?? 0) + 1)
-    for (const [cuisine, count] of n) expect(count, cuisine).toBeGreaterThanOrEqual(2)
+    for (const [cuisine, count] of n) expect(count, cuisine).toBeGreaterThanOrEqual(6)
   })
 
   it('每個餐期都有足夠的卡可以發', () => {

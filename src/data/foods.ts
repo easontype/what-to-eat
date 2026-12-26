@@ -1,10 +1,10 @@
-// 食物交友卡。M0–M2 共 36 張，M3 補到 58 張，上線前補到 62 張（素食、早餐、宵夜，以及只有一張的類別）。
+// 食物交友卡。M0–M2 共 36 張，M3 補到 58 張，上線前補到 62 張，之後新增「早餐店」類別並補到 75 張（每一類至少 6 張）。
 // 自介最多 18 字；不寫年齡、性別、身材、外貌或性暗示，也不攻擊任何飲食或族群。
 // 「可能含有的類型」只用於不吃設定的篩選，不是過敏判定。
 
 export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'latenight'
 export type Contains = 'beef' | 'pork' | 'seafood' | 'spicy'
-export type Cuisine = '台式' | '中式' | '日式' | '韓式' | '西式' | '東南亞' | '港式' | '甜點' | '其他'
+export type Cuisine = '台式' | '中式' | '日式' | '韓式' | '西式' | '東南亞' | '港式' | '早餐店' | '甜點' | '其他'
 
 export type Food = {
   id: string
@@ -67,24 +67,36 @@ export const FOODS: Food[] = [
   { id: 'vegnoodle', name: '素麵線', intros: ['細細軟軟，很好入口。', '燙口的時候最好吃。', '加一點香菜更對味。'], tags: ['溫和', '好入口'], mapQuery: '素麵線', meals: ['breakfast', 'lunch', 'dinner', 'latenight'], contains: [], cuisine: '台式', sweet: false, vegetarian: true },
   { id: 'vegcurry', name: '蔬食咖哩', intros: ['香料夠味，沒有肉也行。', '蔬菜燉到軟才夠味。', '配白飯怎麼吃都行。'], tags: ['濃郁', '暖'], mapQuery: '蔬食咖哩', meals: ['lunch', 'dinner'], contains: [], cuisine: '日式', sweet: false, vegetarian: true },
   { id: 'vegpotsticker', name: '素食鍋貼', intros: ['底一樣要脆，不讓步。', '餡料清爽但不單調。', '一口一個剛剛好。'], tags: ['酥脆', '香'], mapQuery: '素食鍋貼', meals: ['lunch', 'dinner'], contains: [], cuisine: '中式', sweet: false, vegetarian: true },
-  { id: 'soymilk', name: '豆漿油條', intros: ['一甜一鹹，早上的經典。', '冷的熱的各有擁護者。', '油條要泡多久看你。'], tags: ['早餐', '暖胃'], mapQuery: '豆漿油條', meals: ['breakfast'], contains: [], cuisine: '中式', sweet: false, vegetarian: true },
+  { id: 'soymilk', name: '豆漿油條', intros: ['一甜一鹹，早上的經典。', '冷的熱的各有擁護者。', '油條要泡多久看你。'], tags: ['早餐', '暖胃'], mapQuery: '豆漿油條', meals: ['breakfast'], contains: [], cuisine: '早餐店', sweet: false, vegetarian: true },
   { id: 'douhua', name: '豆花', intros: ['軟綿綿，配料自己挑。', '配料加到滿也不過分。', '冬天熱的也很好。'], tags: ['甜', '選擇多'], mapQuery: '豆花', meals: ['lunch', 'dinner', 'latenight'], contains: [], cuisine: '甜點', sweet: true, vegetarian: true },
   { id: 'shavedice', name: '剉冰', intros: ['熱的時候最想它。', '最上面那一口最珍貴。', '要快一點，它會融。'], tags: ['消暑', '甜'], mapQuery: '剉冰', meals: ['lunch', 'dinner', 'latenight'], contains: [], cuisine: '甜點', sweet: true, vegetarian: true },
-  { id: 'danbing', name: '蛋餅', intros: ['捲起來，邊走邊吃。', '加蛋加起司都可以。', '醬油膏是靈魂。'], tags: ['很快', '療癒'], mapQuery: '蛋餅', meals: ['breakfast'], contains: [], cuisine: '台式', sweet: false },
-  { id: 'tiebanmian', name: '鐵板麵', intros: ['黑胡椒醬是靈魂。', '鐵板上滋滋作響。', '配蛋配玉米都行。'], tags: ['重口味', '份量感'], mapQuery: '鐵板麵', meals: ['breakfast', 'lunch'], contains: ['pork'], cuisine: '台式', sweet: false },
+  { id: 'danbing', name: '蛋餅', intros: ['捲起來，邊走邊吃。', '加蛋加起司都可以。', '醬油膏是靈魂。'], tags: ['很快', '療癒'], mapQuery: '蛋餅', meals: ['breakfast'], contains: [], cuisine: '早餐店', sweet: false },
+  { id: 'tiebanmian', name: '鐵板麵', intros: ['黑胡椒醬是靈魂。', '鐵板上滋滋作響。', '配蛋配玉米都行。'], tags: ['重口味', '份量感'], mapQuery: '鐵板麵', meals: ['breakfast', 'lunch'], contains: ['pork'], cuisine: '早餐店', sweet: false },
   { id: 'turnipcake', name: '蘿蔔糕', intros: ['煎到兩面金黃才算數。', '外酥內軟才合格。', '沾醬油膏最對味。'], tags: ['酥脆', '古早味'], mapQuery: '蘿蔔糕', meals: ['breakfast', 'lunch'], contains: ['pork'], cuisine: '港式', sweet: false },
   { id: 'roastmeat', name: '燒臘飯', intros: ['油亮亮，配飯剛剛好。', '皮脆是基本要求。', '淋一點醬汁更下飯。'], tags: ['下飯', '香'], mapQuery: '燒臘飯', meals: ['lunch', 'dinner'], contains: ['pork'], cuisine: '港式', sweet: false },
   { id: 'wonton', name: '雲吞麵', intros: ['湯清麵細，餡很實在。', '湯是重點，別浪費。', '餛飩要現包才好。'], tags: ['清爽', '暖胃'], mapQuery: '雲吞麵', meals: ['lunch', 'dinner', 'latenight'], contains: ['pork', 'seafood'], cuisine: '港式', sweet: false },
   { id: 'buffet', name: '自助餐', intros: ['夾多少算多少，很自由。', '夾完才知道拿太多。', '每天都能不一樣。'], tags: ['選擇多', '自己決定'], mapQuery: '自助餐', meals: ['lunch', 'dinner'], contains: ['pork'], cuisine: '其他', sweet: false },
-  { id: 'shaobing', name: '燒餅夾蛋', intros: ['酥脆外皮，一咬就掉屑。', '層次多到會掉滿桌。', '配一杯豆漿最順。'], tags: ['酥脆', '早餐'], mapQuery: '燒餅夾蛋', meals: ['breakfast'], contains: [], cuisine: '中式', sweet: false },
+  { id: 'shaobing', name: '燒餅夾蛋', intros: ['酥脆外皮，一咬就掉屑。', '層次多到會掉滿桌。', '配一杯豆漿最順。'], tags: ['酥脆', '早餐'], mapQuery: '燒餅夾蛋', meals: ['breakfast'], contains: [], cuisine: '早餐店', sweet: false },
   { id: 'baozi', name: '包子饅頭', intros: ['熱騰騰，拿了就走。', '拿在手上暖暖的。', '一顆墊胃剛剛好。'], tags: ['很快', '暖胃'], mapQuery: '包子饅頭', meals: ['breakfast'], contains: ['pork'], cuisine: '中式', sweet: false },
-  { id: 'toast', name: '碳烤吐司', intros: ['邊緣要有一點焦才對。', '夾什麼都不會出錯。', '切對角比較好拿。'], tags: ['香', '邊走邊吃'], mapQuery: '碳烤吐司', meals: ['breakfast'], contains: ['pork'], cuisine: '台式', sweet: false },
-  { id: 'congeeset', name: '清粥小菜', intros: ['胃不舒服時的老朋友。', '小菜配一兩樣就好。', '慢慢吃，不用趕時間。'], tags: ['溫和', '清爽'], mapQuery: '清粥小菜', meals: ['breakfast', 'dinner'], contains: [], cuisine: '台式', sweet: false },
+  { id: 'toast', name: '碳烤吐司', intros: ['邊緣要有一點焦才對。', '夾什麼都不會出錯。', '切對角比較好拿。'], tags: ['香', '邊走邊吃'], mapQuery: '碳烤吐司', meals: ['breakfast'], contains: ['pork'], cuisine: '早餐店', sweet: false },
+  { id: 'congeeset', name: '清粥小菜', intros: ['胃不舒服時的老朋友。', '小菜配一兩樣就好。', '慢慢吃，不用趕時間。'], tags: ['溫和', '清爽'], mapQuery: '清粥小菜', meals: ['breakfast', 'dinner'], contains: [], cuisine: '早餐店', sweet: false },
   { id: 'oden', name: '關東煮', intros: ['在熱湯裡慢慢等你。', '湯頭是等出來的。', '黑輪和蘿蔔先拿。'], tags: ['熱呼呼', '選擇多'], mapQuery: '關東煮', meals: ['lunch', 'dinner', 'latenight'], contains: ['seafood'], cuisine: '日式', sweet: false },
   { id: 'skewer', name: '串燒', intros: ['一支一支，停不下來。', '烤到微焦最剛好。', '撒點胡椒就夠了。'], tags: ['香', '下酒'], mapQuery: '串燒', meals: ['dinner', 'latenight'], contains: ['pork'], cuisine: '日式', sweet: false },
   { id: 'malatang', name: '麻辣燙', intros: ['自己夾，辣度自己扛。', '自己夾的最清楚份量。', '湯別喝太多。'], tags: ['麻辣', '自己夾'], mapQuery: '麻辣燙', meals: ['lunch', 'dinner', 'latenight'], contains: ['pork', 'spicy'], cuisine: '中式', sweet: false },
   { id: 'instantnoodle', name: '泡麵', intros: ['三分鐘，不問任何問題。', '水線那條線有人遵守。', '半夜最誠實的選擇。'], tags: ['隨時', '不用等'], mapQuery: '泡麵', meals: ['latenight'], contains: ['pork'], cuisine: '其他', sweet: false },
   { id: 'sausage', name: '大腸包小腸', intros: ['夜市限定，兩種一起上。', '要加酸菜還是蒜頭。', '一支就很有份量。'], tags: ['香', '夜市'], mapQuery: '大腸包小腸', meals: ['dinner', 'latenight'], contains: ['pork'], cuisine: '台式', sweet: false },
+  { id: 'kimchistew', name: '泡菜鍋', intros: ['酸辣開胃，越煮越夠味。', '豆腐和五花肉是基本班底。', '配白飯一碗就見底。'], tags: ['夠辣', '熱呼呼'], mapQuery: '泡菜鍋', meals: ['lunch', 'dinner', 'latenight'], contains: ['pork', 'spicy'], cuisine: '韓式', sweet: false },
+  { id: 'koreanbbq', name: '韓式烤肉', intros: ['烤好用生菜包起來。', '泡菜一起烤更香。', '小菜可以一直續。'], tags: ['聚餐', '香'], mapQuery: '韓式烤肉', meals: ['dinner'], contains: ['pork', 'beef'], cuisine: '韓式', sweet: false },
+  { id: 'laksa', name: '叻沙', intros: ['椰香加辣，後勁很長。', '湯頭濃到會黏嘴唇。', '米粉要吸飽湯才行。'], tags: ['濃郁', '夠辣'], mapQuery: '叻沙', meals: ['lunch', 'dinner'], contains: ['seafood', 'spicy'], cuisine: '東南亞', sweet: false },
+  { id: 'nasigoreng', name: '印尼炒飯', intros: ['醬油甜香，飯粒分明。', '上面那顆蛋是重點。', '配蝦餅更完整。'], tags: ['下飯', '香'], mapQuery: '印尼炒飯', meals: ['lunch', 'dinner', 'latenight'], contains: ['seafood'], cuisine: '東南亞', sweet: false },
+  { id: 'pineapplebun', name: '菠蘿油', intros: ['酥皮夾冰奶油，犯規。', '趁熱吃才會融。', '配一杯奶茶剛好。'], tags: ['酥脆', '罪惡感'], mapQuery: '菠蘿油', meals: ['breakfast', 'lunch'], contains: [], cuisine: '港式', sweet: false },
+  { id: 'beefchowfun', name: '乾炒牛河', intros: ['鑊氣足，河粉不能斷。', '油亮亮但不能膩。', '要大火才炒得出香。'], tags: ['鑊氣', '下飯'], mapQuery: '乾炒牛河', meals: ['lunch', 'dinner'], contains: ['beef'], cuisine: '港式', sweet: false },
+  { id: 'waffle', name: '鬆餅', intros: ['格子裡藏著糖漿。', '邊緣酥脆才合格。', '配冰淇淋更過分。'], tags: ['甜', '好拍'], mapQuery: '鬆餅', meals: ['breakfast', 'lunch', 'dinner'], contains: [], cuisine: '甜點', sweet: true },
+  { id: 'taiyaki', name: '鯛魚燒', intros: ['從頭吃還從尾吃？', '餡要包到尾巴才誠實。', '剛烤好的最燙最香。'], tags: ['甜', '邊走邊吃'], mapQuery: '鯛魚燒', meals: ['lunch', 'dinner', 'latenight'], contains: [], cuisine: '甜點', sweet: true },
+  { id: 'redbeansoup', name: '紅豆湯', intros: ['熱熱一碗，手就暖了。', '煮到起沙才算數。', '加湯圓也不過分。'], tags: ['甜', '暖胃'], mapQuery: '紅豆湯', meals: ['lunch', 'dinner', 'latenight'], contains: [], cuisine: '甜點', sweet: true, vegetarian: true },
+  { id: 'bakery', name: '麵包店', intros: ['夾一盤，慢慢挑。', '剛出爐的時間要抓準。', '買三個只吃得完兩個。'], tags: ['選擇多', '邊走邊吃'], mapQuery: '麵包店', meals: ['breakfast', 'lunch', 'latenight'], contains: [], cuisine: '其他', sweet: false },
+  { id: 'frozenmeal', name: '微波調理包', intros: ['五分鐘，不用出門。', '冷凍庫的保險方案。', '加顆蛋就像自己煮的。'], tags: ['隨時', '不用等'], mapQuery: '冷凍調理包', meals: ['lunch', 'dinner', 'latenight'], contains: ['pork'], cuisine: '其他', sweet: false },
+  { id: 'shawarma', name: '沙威瑪', intros: ['一捲在手，邊走邊吃。', '醬和生菜一起捲。', '份量比看起來大。'], tags: ['方便', '份量感'], mapQuery: '沙威瑪', meals: ['lunch', 'dinner', 'latenight'], contains: [], cuisine: '其他', sweet: false },
 ]
 
 export const FOOD_BY_ID: Record<string, Food> = Object.fromEntries(FOODS.map((f) => [f.id, f]))

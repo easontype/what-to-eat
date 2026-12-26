@@ -53,7 +53,9 @@ node scripts/make-artifact.mjs      # 打包成 artifact.html（發佈成私人�
   PWA（manifest + 自寫 service worker，實測關掉伺服器仍可開啟與記錄）。121 項測試。
 - **上線前補卡完成**：62 張卡，每一類都 ≥3 張（韓式 4、東南亞 4）。客服信箱已填 `chengailab1120@gmail.com`。
 - **敲碗動畫與音效完成**：敲碗 0.56 秒動畫（筷子敲兩下、碗凹、漣漪、叩！），六種 Web Audio 合成音效＋震動，設定頁可分開關。129 項測試。
-- M3 還沒做：是否新增料理類別（產品負責人指定上線後再補）。
+- **新增「早餐店」類別、補到 74 張完成**：10 種類別，每一類都 ≥6 張（台式 14、日式 10、西式 8，其餘各 6）。
+  早餐卡（蛋餅、鐵板麵、碳烤吐司、清粥小菜、豆漿油條、燒餅夾蛋）從台式／中式搬進「早餐店」，台式 18→14 不再一枝獨秀。
+  新增 12 張：泡菜鍋、韓式烤肉、叻沙、印尼炒飯、菠蘿油、乾炒牛河、鬆餅、鯛魚燒、紅豆湯、麵包店、微波調理包、沙威瑪。
 - **上線前還缺，五項全部要產品負責人出手**：公開網址（卡著上架／廣告／真機測試）、角色名稱查重、
   真機與多瀏覽器測試（LINE 內建瀏覽器／Android Chrome／iPhone Safari／360px／大字體／關閉動畫）、
   20 人使用兩週、45 秒上手實測。程式面 PRD 第 15 節 12 項必測情境有 11 項有自動測試。
@@ -65,7 +67,7 @@ node scripts/make-artifact.mjs      # 打包成 artifact.html（發佈成私人�
 |---|---|
 | `src/characters/Characters.tsx` | 黏黏、呆呆。形狀沿用 `character-reference.html`，原點在兩腳中央地面，基準高度 140 單位 |
 | `src/characters/characters.css` | 呼吸 2.6s、眨眼 4s、跳躍 0.55s；尊重 `prefers-reduced-motion` |
-| `src/foods/FoodArt.tsx` | 62 張食物 SVG，共用碗／盤／盒／袋／杯底座 |
+| `src/foods/FoodArt.tsx` | 74 張食物 SVG，共用碗／盤／盒／袋／杯底座 |
 | `src/data/foods.ts` | 食物卡資料（名稱、自介、標籤、地圖搜尋詞） |
 | `src/App.tsx` | 狀態、路由、版面。畫面在 `screens/`，一輪的規則在 `lib/round.ts` |
 | `src/lib/round.ts` | 一輪的狀態機（5.2、7.3）。純函式，不碰畫面，所以測得到 |
