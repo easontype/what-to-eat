@@ -30,7 +30,7 @@ node scripts/make-artifact.mjs      # 打包成 artifact.html（發佈成私人�
 
 ## 下一步
 
-**接手請先讀 `TODO-M2.md`**：M1 真機測試回報的三個待修問題，以及 M2 的範圍。
+**接手請先讀 `TODO-M3.md`**（M3 範圍）。`TODO-M2.md` 留著當紀錄，M2 已驗收通過。
 變現方向與 PRD 第 13 節不同，以 `DECISIONS.md` 為準。
 
 ## 目前進度
