@@ -2,9 +2,11 @@
 // 筷子敲下去、碗震一下、三圈漣漪散開，約 0.56 秒，之後 App 會換到配對頁。
 // `prefers-reduced-motion` 時 App 根本不會掛上這個元件，直接進配對。
 
+import { t } from '../i18n'
+
 export default function KnockFx() {
   return (
-    <main className="knockfx" role="status" aria-label="敲碗中">
+    <main className="knockfx" role="status" aria-label={t('knock.aria')}>
       <div className="knockfx-stage" aria-hidden="true">
         <span className="knockfx-ring" />
         <span className="knockfx-ring knockfx-ring2" />
@@ -30,7 +32,7 @@ export default function KnockFx() {
             <path d="M48 94h24" strokeWidth="4.5" />
           </g>
         </svg>
-        <span className="knockfx-word">叩！</span>
+        <span className="knockfx-word">{t('knock.word')}</span>
       </div>
     </main>
   )

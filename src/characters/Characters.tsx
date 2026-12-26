@@ -3,6 +3,7 @@
 // 座標原點 = 兩腳中央的地面，角色基準高度約 140 個 SVG 單位。
 
 import type { CSSProperties, ReactNode } from 'react'
+import { t } from '../i18n'
 import './characters.css'
 
 export type Mood = 'idle' | 'happy' | 'shy' | 'angry' | 'sleepy' | 'thinking' | 'cheer'
@@ -140,7 +141,7 @@ export function Sheep(props: CharProps) {
   const mood = props.mood ?? 'idle'
   const up = mood === 'cheer'
   return (
-    <Frame {...props} mood={mood} ariaLabel={props.ariaLabel ?? '小羊黏黏'}>
+    <Frame {...props} mood={mood} ariaLabel={props.ariaLabel ?? t('char.sheepAria')}>
       {props.shadow !== false && <ellipse rx="50" ry="8" fill={LINE} opacity=".16" />}
       <g className="mv">
         <g className="hp">
@@ -271,7 +272,7 @@ export function Hippo(props: CharProps) {
   const mood = props.mood ?? 'idle'
   const up = mood === 'cheer'
   return (
-    <Frame {...props} mood={mood} ariaLabel={props.ariaLabel ?? '小河馬呆呆'}>
+    <Frame {...props} mood={mood} ariaLabel={props.ariaLabel ?? t('char.hippoAria')}>
       {props.shadow !== false && <ellipse rx="56" ry="8" fill={LINE} opacity=".16" />}
       <g className="mv">
         <g className="hp">

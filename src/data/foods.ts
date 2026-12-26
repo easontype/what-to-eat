@@ -101,6 +101,16 @@ export const FOODS: Food[] = [
   { id: 'shawarma', name: '沙威瑪', intros: ['一捲在手，邊走邊吃。', '醬和生菜一起捲。', '份量比看起來大。'], tags: ['方便', '份量感'], mapQuery: '沙威瑪', meals: ['lunch', 'dinner', 'latenight'], contains: [], cuisine: '其他', sweet: false },
 ]
 
+/* ---------- 卡片文案的取用口 ----------
+ * 畫面一律走這四個函式，不直接讀 `name`／`intros`／`tags`／`mapQuery`。
+ * 階段二補上英文欄位時，只要改這裡，所有畫面就一起換過去（PRD 19.3）。
+ */
+
+export const foodName = (f: Food): string => f.name
+export const foodIntros = (f: Food): readonly string[] => f.intros
+export const foodTags = (f: Food): readonly [string, string] => f.tags
+export const foodMapQuery = (f: Food): string => f.mapQuery
+
 export const FOOD_BY_ID: Record<string, Food> = Object.fromEntries(FOODS.map((f) => [f.id, f]))
 
 export const foodById = (id: string): Food | undefined => FOOD_BY_ID[id]

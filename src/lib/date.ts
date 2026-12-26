@@ -24,19 +24,21 @@ export function withinDays(date: string, n: number, now: number | Date = Date.no
   return d >= 0 && d < n
 }
 
+import { t } from '../i18n'
+
 export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'latenight'
 
 /** 四個餐期，照一天的順序 */
 export const MEALS: Meal[] = ['breakfast', 'lunch', 'dinner', 'latenight']
 
-const MEAL_LABEL: Record<Meal, string> = {
-  breakfast: '早餐',
-  lunch: '午餐',
-  dinner: '晚餐',
-  latenight: '宵夜',
-}
+const MEAL_KEY = {
+  breakfast: 'meal.breakfast',
+  lunch: 'meal.lunch',
+  dinner: 'meal.dinner',
+  latenight: 'meal.latenight',
+} as const
 
-export const mealLabel = (m: Meal): string => MEAL_LABEL[m]
+export const mealLabel = (m: Meal): string => t(MEAL_KEY[m])
 
 /** 目前的餐期（台灣時間）。宵夜從 21:00 到隔天 4:59 */
 export function currentMeal(at: number | Date = Date.now()): Meal {

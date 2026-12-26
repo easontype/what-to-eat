@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { foodById, type Food } from './data/foods'
+import { detectLang, getLang, setLang, t } from './i18n'
 import { IconBook, IconBowl, IconChart, IconGear, prefersReduced, type Dir } from './components/Cards'
 import Accepted from './screens/Accepted'
 import Finals from './screens/Finals'
@@ -16,7 +17,7 @@ import { setHapticsOn, setSfxOn, sfx } from './lib/sfx'
 import { currentMeal, twDate, type Meal } from './lib/date'
 import { introOf, introsFor, seenMap } from './lib/intro'
 import { parseRoute, type Route } from './lib/share'
-import { addShop, lastShop, removeShop, type Settings } from './lib/select'
+import { POCKET_FREE_LIMIT, addShop, lastShop, removeShop, type Settings } from './lib/select'
 import {
   chooseFinalist,
   commitSwipe,
@@ -111,13 +112,18 @@ export default function App() {
   const swipeLog = data?.swipe_history
   const intros = useMemo(() => introsFor(deckFoods, swipeLog ?? []), [deckFoods, swipeLog])
 
+  // 語言：有存過就用存的，第一次開啟才看瀏覽器語言（PRD 19.2）。
+  // 放在畫面輸出之前，底下所有 t() 才拿得到正確那一份。
+  const lang = data?.settings.lang ?? detectLang()
+  if (getLang() !== lang) setLang(lang)
+
   if (DevCharacters && route.kind === 'dev')
     return (
-      <Suspense fallback={<main className="wrap loading">載入中…</main>}>
+      <Suspense fallback={<main className="wrap loading">{t('app.loading')}</main>}>
         <DevCharacters />
       </Suspense>
     )
-  if (!data) return <main className="wrap loading">載入中…</main>
+  if (!data) return <main className="wrap loading">{t('app.loading')}</main>
 
   /* ---------- 共用 ---------- */
 
@@ -266,16 +272,16 @@ export default function App() {
     if (r.full) {
       // 不偷偷擠掉舊的那家。這一餐照樣記下店名。
       save({ meals: withShop })
-      setToast('口袋名單已滿 5 家，這次只記在用餐紀錄。到設定移除一家即可新增')
+      setToast(t('toast.pocketFull', POCKET_FREE_LIMIT))
       return
     }
     save({ meals: withShop, pocket: r.pocket })
-    setToast('已記住：' + name)
+    setToast(t('toast.shopSaved', name))
   }
 
   const dropShop = (food: string, name: string) => {
     save({ pocket: removeShop(cur().pocket, food, name) })
-    setToast('已移除：' + name)
+    setToast(t('toast.shopDropped', name))
   }
 
   const rethink = () => {
@@ -304,7 +310,7 @@ export default function App() {
   const exportData = async () => {
     const data = cur()
     const text = toJSON(data)
-    const filename = `敲碗吧-備份-${twDate()}.json`
+    const filename = t('backup.filename', twDate())
     // 在 claude.ai 的私人連結裡，普通的下載連結不會動作，要走它的下載能力
     const w = window as unknown as { claude?: { use?: (n: string) => Promise<unknown> } }
     try {
@@ -314,12 +320,12 @@ export default function App() {
         | undefined
       if (dl) {
         await dl.save({ filename, data: text })
-        setToast('備份已儲存')
+        setToast(t('toast.backupSaved'))
         return
       }
     } catch (e) {
       const code = (e as { code?: string })?.code
-      setToast(code === 'declined' ? '已取消，未存檔' : '無法存檔，改用下載')
+      setToast(t(code === 'declined' ? 'toast.backupCancelled' : 'toast.backupFallback'))
       if (code === 'declined') return
     }
     const blob = new Blob([text], { type: 'application/json' })
@@ -329,17 +335,17 @@ export default function App() {
     a.download = filename
     a.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
-    setToast('備份已下載')
+    setToast(t('toast.backupDownloaded'))
   }
 
   const importData = (text: string) => {
     const r = parseImport(text)
     if (!r.ok) {
-      setToast('匯入失敗：' + r.error)
+      setToast(t('toast.importFailed', r.error))
       return
     }
     save({ ...r.data, current_round: dealRound(r.data) })
-    setToast('匯入完成')
+    setToast(t('toast.imported'))
   }
 
   // 不刪用餐紀錄（PRD 第 10 節，口味報告也要用）。只清滑動紀錄，
@@ -349,7 +355,7 @@ export default function App() {
     const settings = { ...data.settings, learningResetAt: Date.now() }
     const next = { ...data, settings, swipe_history: [] }
     save({ settings, swipe_history: [], current_round: dealRound(next) })
-    setToast('已重設，兩個清單都清空了')
+    setToast(t('toast.learningReset'))
   }
 
   const wipeAll = async () => {
@@ -357,7 +363,7 @@ export default function App() {
     dataRef.current = { ...fresh, current_round: dealRound(fresh) }
     setState(dataRef.current)
     setTab('swipe')
-    setToast('資料已全部刪除')
+    setToast(t('toast.wiped'))
   }
 
   /* ---------- 版面 ---------- */
@@ -366,13 +372,13 @@ export default function App() {
   const adDebug = import.meta.env.DEV && location.hash === '#/dev/ad'
 
   const nav = (
-    <nav className="tabs" aria-label="主要導覽">
+    <nav className="tabs" aria-label={t('nav.aria')}>
       {(
         [
-          ['swipe', '滑卡', <IconBowl key="a" />],
-          ['records', '紀錄', <IconBook key="b" />],
-          ['report', '口味', <IconChart key="c" />],
-          ['settings', '設定', <IconGear key="d" />],
+          ['swipe', t('nav.swipe'), <IconBowl key="a" />],
+          ['records', t('nav.records'), <IconBook key="b" />],
+          ['report', t('nav.report'), <IconChart key="c" />],
+          ['settings', t('nav.settings'), <IconGear key="d" />],
         ] as [Tab, string, ReactNode][]
       ).map(([k, label, icon]) => (
         <button
@@ -474,16 +480,16 @@ export default function App() {
       />,
     )
 
-  if (!round) return shell(<p className="empty">準備中…</p>)
+  if (!round) return shell(<p className="empty">{t('app.preparing')}</p>)
 
   const result = round.result ? foodById(round.result.food) : undefined
   // 結果那張卡不見了（例如匯入了別版本的資料），給一條回得去的路
   if (round.result && !result)
     return shell(
       <p className="empty">
-        這張卡不見了。
+        {t('app.cardGone')}
         <button className="chip" onClick={newRound}>
-          重新開始
+          {t('app.restart')}
         </button>
       </p>,
     )
@@ -544,7 +550,7 @@ export default function App() {
       idx={round.idx}
       total={round.deck.length}
       explore={round.explore}
-      say={data.settings.seenHint ? say : '右滑可以吃，左滑今天不要，敲碗就決定'}
+      say={data.settings.seenHint ? say : t('swipe.hint')}
       flyAway={flyAway}
       meal={mealPick ?? currentMeal()}
       mealIsAuto={mealPick === null}

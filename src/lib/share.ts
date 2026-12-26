@@ -4,6 +4,7 @@
 // 這一層是純字串處理，不碰畫面，方便測試。
 
 import { FOODS, foodById, type Food } from '../data/foods'
+import { t } from '../i18n'
 
 /** 白名單：只有這些代碼可以出現在連結裡 */
 export const FOOD_CODES: readonly string[] = FOODS.map((f) => f.id)
@@ -53,5 +54,5 @@ export function proposalUrl(foodId: string, href: string, appBase: string = APP_
 
 /** 分享文字（PRD 8.1） */
 export function proposalText(foodName: string): string {
-  return `我想吃${foodName}，你想嗎？`
+  return t('proposal.text', foodName)
 }

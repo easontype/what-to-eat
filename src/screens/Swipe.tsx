@@ -6,6 +6,7 @@ import { Hippo } from '../characters/Characters'
 import { FlyAway, IconBowl, IconNo, IconYes, SwipeCard, type Dir } from '../components/Cards'
 import InstallHint from '../components/InstallHint'
 import { MEALS, mealLabel, type Meal } from '../lib/date'
+import { t } from '../i18n'
 
 export type FlyState = { food: Food; dir: Dir; fromX: number; seq: number } | null
 
@@ -55,13 +56,13 @@ export default function Swipe({
   if (foods.length === 0)
     return (
       <section className="screen">
-        <h1 className="big">一張卡都不剩</h1>
-        <p className="lead">目前的篩選條件把所有卡片都擋掉了。</p>
+        <h1 className="big">{t('swipe.emptyTitle')}</h1>
+        <p className="lead">{t('swipe.emptyLead')}</p>
         <div className="finals-char">
           <Hippo mood="thinking" size={130} />
         </div>
         <button className="btn-primary" onClick={onFixSettings}>
-          去改設定
+          {t('swipe.emptyFix')}
         </button>
       </section>
     )
@@ -71,24 +72,24 @@ export default function Swipe({
   return (
     <>
       <header className="bar">
-        <span className="brand">敲碗吧</span>
+        <span className="brand">{t('app.brand')}</span>
         <button
           className={'meal-chip' + (mealIsAuto ? '' : ' meal-chip-manual')}
           aria-expanded={pickerOpen}
-          aria-label={`現在算${mealLabel(meal)}的卡，點一下可以改`}
+          aria-label={t('swipe.mealAria', mealLabel(meal))}
           onClick={() => setPickerOpen(!pickerOpen)}
         >
           {mealLabel(meal)}
-          {mealIsAuto ? '' : '（手動）'}
+          {mealIsAuto ? '' : t('swipe.mealManual')}
         </button>
-        <span className="count" aria-label={`第 ${idx + 1} 張，共 ${total} 張`}>
+        <span className="count" aria-label={t('swipe.countAria', idx + 1, total)}>
           {idx + 1}/{total}
         </span>
       </header>
 
       {pickerOpen ? (
         <div className="meal-pick">
-          <p className="note">想吃哪一餐？換了會重發這一輪的卡。</p>
+          <p className="note">{t('swipe.mealAsk')}</p>
           <div className="chips">
             {MEALS.map((m) => (
               <button
@@ -111,7 +112,7 @@ export default function Swipe({
                   setPickerOpen(false)
                 }}
               >
-                交給時間決定
+                {t('swipe.mealAuto')}
               </button>
             )}
           </div>
@@ -148,22 +149,22 @@ export default function Swipe({
       </div>
 
       <div className="actions">
-        <button className="act act-no" data-sfx="off" onClick={() => onCommit('no')} aria-label="今天不要">
+        <button className="act act-no" data-sfx="off" onClick={() => onCommit('no')} aria-label={t('swipe.noAria')}>
           <IconNo />
-          <span>不要</span>
+          <span>{t('swipe.no')}</span>
         </button>
-        <button className="act act-knock" data-sfx="off" onClick={onKnock} aria-label="敲碗，就吃這個">
+        <button className="act act-knock" data-sfx="off" onClick={onKnock} aria-label={t('swipe.knockAria')}>
           <IconBowl />
-          <span>敲碗</span>
+          <span>{t('swipe.knock')}</span>
         </button>
-        <button className="act act-yes" data-sfx="off" onClick={() => onCommit('yes')} aria-label="可以吃">
+        <button className="act act-yes" data-sfx="off" onClick={() => onCommit('yes')} aria-label={t('swipe.yesAria')}>
           <IconYes />
-          <span>可以吃</span>
+          <span>{t('swipe.yes')}</span>
         </button>
       </div>
 
       <button className="btn-text" data-sfx="off" onClick={onBack} disabled={idx === 0}>
-        返回上一張
+        {t('swipe.back')}
       </button>
     </>
   )

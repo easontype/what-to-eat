@@ -2,7 +2,7 @@
 // 每張卡有三句，依「這張卡看過幾次」輪流顯示——
 // 同一次看到的同一張卡永遠是同一句，不會在眼前跳來跳去。
 
-import type { Food } from '../data/foods'
+import { foodIntros, type Food } from '../data/foods'
 import type { SwipeRecord } from './select'
 
 /** 每張卡看過幾次（左右滑都算） */
@@ -14,10 +14,11 @@ export function seenMap(swipes: readonly SwipeRecord[]): Map<string, number> {
 
 /** 這張卡這次要顯示哪一句 */
 export function introOf(food: Food, seen = 0): string {
-  const n = food.intros.length
+  const list = foodIntros(food)
+  const n = list.length
   // seen 可能是負的或壞掉的數字，取模之後再轉正，絕不回 undefined
   const i = ((Math.trunc(seen) % n) + n) % n
-  return food.intros[i]
+  return list[i]
 }
 
 /** 給一整輪用：食物 id → 這次要顯示的那一句 */

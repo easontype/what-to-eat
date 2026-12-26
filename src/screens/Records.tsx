@@ -1,6 +1,7 @@
-import { foodById } from '../data/foods'
+import { foodById, foodName } from '../data/foods'
 import { FOOD_ART } from '../foods/FoodArt'
 import type { MealRecord } from '../lib/select'
+import { t } from '../i18n'
 
 export default function Records({
   meals,
@@ -15,9 +16,9 @@ export default function Records({
 
   return (
     <section className="page">
-      <h1 className="page-title">紀錄</h1>
+      <h1 className="page-title">{t('records.title')}</h1>
       {list.length === 0 ? (
-        <p className="empty">還沒有紀錄。配對後按「就吃這個」，這裡就會長出來。</p>
+        <p className="empty">{t('records.empty')}</p>
       ) : (
         <ul className="rec-list">
           {list.map((m) => {
@@ -27,19 +28,19 @@ export default function Records({
               <li key={m.at} className={'rec' + (m.undone ? ' rec-undone' : '')}>
                 <div className="rec-art">{Art ? <Art /> : null}</div>
                 <div className="rec-main">
-                  <b>{f?.name ?? m.food}</b>
+                  <b>{f ? foodName(f) : m.food}</b>
                   <span className="rec-date">
                     {m.date}
-                    {m.shop ? '・' + m.shop : ''}
-                    {m.undone ? '・後來沒吃' : ''}
+                    {m.shop ? t('records.sep') + m.shop : ''}
+                    {m.undone ? t('records.undoneTag') : ''}
                   </span>
                 </div>
                 <div className="rec-acts">
                   <button className="chip" onClick={() => onToggleUndone(m.at)}>
-                    {m.undone ? '其實有吃' : '後來沒吃'}
+                    {t(m.undone ? 'records.redo' : 'records.undone')}
                   </button>
                   <button className="chip chip-on" onClick={() => onAgain(m.food)}>
-                    再吃一次
+                    {t('records.again')}
                   </button>
                 </div>
               </li>
@@ -47,7 +48,7 @@ export default function Records({
           })}
         </ul>
       )}
-      <p className="note">紀錄只存在這台裝置的這個瀏覽器，不會上傳。清除瀏覽器資料會一併消失。</p>
+      <p className="note">{t('records.note')}</p>
     </section>
   )
 }

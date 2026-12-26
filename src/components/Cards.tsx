@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { t } from '../i18n'
 import type { CSSProperties, PointerEvent as RPointerEvent } from 'react'
 import type { Food } from '../data/foods'
 import { FOOD_ART } from '../foods/FoodArt'
@@ -70,7 +71,7 @@ export function CardFace({ food, explore, intro }: { food: Food; explore?: boole
   const Art = FOOD_ART[food.id]
   return (
     <div className="card-face">
-      {explore && <span className="explore-tag">沒看過的</span>}
+      {explore && <span className="explore-tag">{t('card.explore')}</span>}
       <div className="card-art">{Art ? <Art /> : null}</div>
       <h2 className="card-name">{food.name}</h2>
       <p className="card-intro">{intro ?? food.intros[0]}</p>
@@ -88,11 +89,11 @@ function Stamps() {
     <>
       <div className="stamp stamp-yes" aria-hidden="true">
         <IconYes />
-        <span>可以吃</span>
+        <span>{t('card.stampYes')}</span>
       </div>
       <div className="stamp stamp-no" aria-hidden="true">
         <IconNo />
-        <span>今天不要</span>
+        <span>{t('card.stampNo')}</span>
       </div>
     </>
   )

@@ -3,6 +3,7 @@
 // 抽出來的主要理由：PRD 第 15 節的「三種結局」原本纏在畫面裡，測不到。
 
 import { foodById, shuffled, type Food } from '../data/foods'
+import { t } from '../i18n'
 import { twDate, type Meal } from './date'
 import { buildDeck, eligibleFoods, pickFinalists, pickRescue, type Dir, type MealRecord } from './select'
 import type { AppData, RoundState } from './storage'
@@ -81,7 +82,7 @@ export function finishRound(
   if (yes.length === 0)
     return {
       patch: { current_round: { ...r, phase: 'rescue', finalists: rescueOf(d, r, rnd) } },
-      say: '嘴很挑，我懂。換呆呆來。',
+      say: t('say.rescue'),
     }
   if (yes.length === 1)
     return {
@@ -96,7 +97,7 @@ export function finishRound(
   const fin = pickFinalists(yes, d.swipe_history, d.meals, now, rnd, d.settings.learning, d.settings.learningResetAt)
   return {
     patch: { current_round: { ...r, phase: 'finals', finalists: fin.map((f) => f.id) } },
-    say: '剩這幾個，你挑一個',
+    say: t('say.finals'),
   }
 }
 
@@ -117,7 +118,7 @@ export function commitSwipe(
   picks[r.idx] = dir
   const swipe_history = [...d.swipe_history, { food: food.id, dir, date: twDate(now) }]
   const settings = { ...d.settings, seenHint: true }
-  const say = dir === 'yes' ? '記下來了！' : '下次再聊。'
+  const say = dir === 'yes' ? t('say.yes') : t('say.no')
   if (r.idx + 1 >= r.deck.length) {
     const end = finishRound({ ...d, swipe_history, settings }, { ...r, picks }, now, rnd)
     return { patch: { swipe_history, settings, ...end.patch }, say: end.say ?? say, food }
@@ -141,7 +142,7 @@ export function knock(d: AppData): Step | null {
         result: { food: food.id, rescue: false, backTo: 'swiping', backIdx: r.idx },
       },
     },
-    say: '好，再看一次',
+    say: t('say.again'),
   }
 }
 
@@ -156,7 +157,7 @@ export function stepBack(d: AppData): Step | null {
       swipe_history: d.swipe_history.slice(0, -1),
       current_round: { ...r, picks, idx: r.idx - 1 },
     },
-    say: '好，再看一次',
+    say: t('say.again'),
   }
 }
 
@@ -190,7 +191,7 @@ export function swapOne(d: AppData, rnd: () => number = Math.random): Step | nul
   const others = deckFoods(r).filter((f, i) => r.picks[i] === 'yes' && f.id !== current)
   if (others.length > 0) {
     const pick = shuffled(others, rnd)[0]
-    return { patch: { current_round: { ...r, swapped: true, result: { ...r.result, food: pick.id } } }, say: '好，換這個' }
+    return { patch: { current_round: { ...r, swapped: true, result: { ...r.result, food: pick.id } } }, say: t('say.swap') }
   }
   return {
     patch: {

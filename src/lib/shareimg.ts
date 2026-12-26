@@ -2,6 +2,8 @@
 // 作法：把畫面上現成的 SVG（食物、黏黏、呆呆）序列化成圖片，再畫到 canvas 上。
 // 不帶日期、時間、位置或不吃設定（PRD 7.4）。
 
+import { t } from '../i18n'
+
 export const SHARE_W = 1080
 export const SHARE_H = 1350
 
@@ -188,7 +190,7 @@ export async function makeShareImage(spec: ShareSpec): Promise<Blob | null> {
   ctx.font = `52px ${FONT}`
   ctx.fillStyle = LINE
   ctx.textAlign = 'center'
-  ctx.fillText('敲碗吧', SHARE_W / 2, 1268)
+  ctx.fillText(t('app.brand'), SHARE_W / 2, 1268)
 
   return new Promise((resolve) => {
     try {

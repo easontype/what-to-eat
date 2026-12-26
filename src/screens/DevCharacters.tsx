@@ -1,9 +1,11 @@
 // /dev/characters：角色與食物圖對照頁（正式版不公開）
 // 網址：#/dev/characters
+// 這一頁的字刻意不進字串表：字串表會跟著正式版一起打包，
+// 進去就等於「角色對照頁」這幾個字出現在上線的檔案裡（DECISIONS：打包後搜不到）。
 
 import { Hippo, Sheep, type Mood } from '../characters/Characters'
 import { FOOD_ART } from '../foods/FoodArt'
-import { FOODS } from '../data/foods'
+import { FOODS, foodName } from '../data/foods'
 
 const MOODS: Mood[] = ['idle', 'happy', 'shy', 'angry', 'sleepy', 'thinking', 'cheer']
 const SIZES = [64, 140, 280]
@@ -56,14 +58,14 @@ export default function DevCharacters() {
         <Hippo mood="happy" size={140} />
       </div>
 
-      <h2>食物圖 6 張</h2>
+      <h2>食物圖 {FOODS.length} 張</h2>
       <div className="dev-grid">
         {FOODS.map((f) => {
           const Art = FOOD_ART[f.id]
           return (
             <div className="dev-cell" key={f.id}>
               <Art />
-              <div>{f.name}</div>
+              <div>{foodName(f)}</div>
             </div>
           )
         })}

@@ -1,8 +1,10 @@
 // 用 Google 官方 Maps URLs 開「附近＋食物名稱」搜尋。
 // 不串接 Places API，不取得位置，也不保存任何餐廳資料。
 
+import { t } from '../i18n'
+
 export function searchText(foodName: string): string {
-  return `附近 ${foodName}`
+  return t('maps.near', foodName)
 }
 
 export function mapsUrl(foodName: string): string {

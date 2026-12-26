@@ -3,6 +3,7 @@
 import type { Food } from '../data/foods'
 import { Hippo, Sheep } from '../characters/Characters'
 import { MiniPick } from '../components/Cards'
+import { t } from '../i18n'
 
 export default function Finals({
   foods,
@@ -17,14 +18,14 @@ export default function Finals({
 }) {
   return (
     <section className="screen">
-      <h1 className="big">{rescue ? '呆呆救援' : '三強決賽'}</h1>
-      <p className="lead">{rescue ? '嘴很挑，我懂。換呆呆來。' : '都想吃？挑一個就好。'}</p>
+      <h1 className="big">{t(rescue ? 'rescue.title' : 'finals.title')}</h1>
+      <p className="lead">{t(rescue ? 'rescue.lead' : 'finals.lead')}</p>
       <div className="finals-char">
         {rescue ? <Hippo mood="thinking" size={118} /> : <Sheep mood="thinking" size={118} />}
       </div>
       <MiniPick foods={foods} onPick={(f) => onPick(f.id)} />
       <button className="btn-text" onClick={onRestart}>
-        重新開始
+        {t('app.restart')}
       </button>
     </section>
   )

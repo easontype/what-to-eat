@@ -2,6 +2,7 @@
 // 「越滑越懂你」從設定頁搬到這裡，和報告放在同一頁。
 
 import { useState } from 'react'
+import { foodName } from '../data/foods'
 import { FOOD_ART } from '../foods/FoodArt'
 import { Hippo } from '../characters/Characters'
 import Fold from '../components/Fold'
@@ -15,6 +16,7 @@ import {
   type Settings,
   type SwipeRecord,
 } from '../lib/select'
+import { t } from '../i18n'
 
 type Props = {
   meals: MealRecord[]
@@ -41,17 +43,17 @@ function Learning({ settings, swipes, meals, onChange, onResetLearning }: Omit<P
           aria-pressed={settings.learning}
           onClick={() => onChange({ learning: !settings.learning })}
         >
-          {settings.learning ? '學習中' : '已關閉'}
+          {t(settings.learning ? 'learn.on' : 'learn.off')}
         </button>
         {!confirmReset && (
           <button className="chip" onClick={() => setConfirmReset(true)}>
-            重設學習
+            {t('learn.reset')}
           </button>
         )}
       </div>
       {confirmReset && (
         <>
-          <p className="warn">重設後偏好從頭學起，用餐紀錄不受影響。</p>
+          <p className="warn">{t('learn.resetWarn')}</p>
           <div className="chips">
             <button
               className="chip chip-off"
@@ -60,10 +62,10 @@ function Learning({ settings, swipes, meals, onChange, onResetLearning }: Omit<P
                 onResetLearning()
               }}
             >
-              確定清除
+              {t('learn.resetYes')}
             </button>
             <button className="chip" onClick={() => setConfirmReset(false)}>
-              算了
+              {t('app.cancel')}
             </button>
           </div>
         </>
@@ -72,49 +74,52 @@ function Learning({ settings, swipes, meals, onChange, onResetLearning }: Omit<P
       {settings.learning && (
         <div className="two-col">
           <div>
-            <h3 className="sub">最近常選</h3>
+            <h3 className="sub">{t('learn.top')}</h3>
             {top.length ? (
               <ul className="plain">
-                {top.map((t) => (
-                  <li key={t.food.id}>
-                    {t.food.name} <span className="dim">×{t.weight.toFixed(2)}</span>
+                {top.map((row) => (
+                  <li key={row.food.id}>
+                    {foodName(row.food)} <span className="dim">{t('report.times', row.weight.toFixed(2))}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="dim">還沒有資料，多滑幾次就會長出來</p>
+              <p className="dim">{t('learn.noData')}</p>
             )}
           </div>
           <div>
-            <h3 className="sub">最近較少出現</h3>
+            <h3 className="sub">{t('learn.low')}</h3>
             {low.length ? (
               <ul className="plain">
-                {low.map((t) => (
-                  <li key={t.food.id}>
-                    {t.food.name} <span className="dim">×{t.weight.toFixed(2)}</span>
+                {low.map((row) => (
+                  <li key={row.food.id}>
+                    {foodName(row.food)} <span className="dim">{t('report.times', row.weight.toFixed(2))}</span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="dim">還沒有資料，多滑幾次就會長出來</p>
+              <p className="dim">{t('learn.noData')}</p>
             )}
           </div>
         </div>
       )}
 
-      <h3 className="sub">×1.00 是什麼意思</h3>
+      <h3 className="sub">{t('learn.explainTitle')}</h3>
       <ul className="plain note note-list">
         <li>
-          <b>怎麼算</b>：每張卡從 ×1.00 起算，右滑加一點、「就吃這個」加多一點、左滑減一點。只看最近
-          60 天，範圍 ×{WEIGHT_MIN.toFixed(2)}–×{WEIGHT_MAX.toFixed(2)}。
+          <b>{t('learn.explainHowLabel')}</b>
+          {t('app.colon')}
+          {t('learn.explainHow', WEIGHT_MIN.toFixed(2), WEIGHT_MAX.toFixed(2))}
         </li>
         <li>
-          <b>有什麼用</b>：分數高比較容易被抽到，不保證出現；低的也不會消失，每輪固定留 2 張探索卡。
-          符合現在餐期的再乘 1.5 倍。
+          <b>{t('learn.explainUseLabel')}</b>
+          {t('app.colon')}
+          {t('learn.explainUse')}
         </li>
         <li>
-          <b>想調整</b>：關掉學習就一律平等；重設學習讓分數歸零。不想看到某幾張，到「設定 →
-          品項」點暗。
+          <b>{t('learn.explainTuneLabel')}</b>
+          {t('app.colon')}
+          {t('learn.explainTune')}
         </li>
       </ul>
     </>
@@ -124,7 +129,7 @@ function Learning({ settings, swipes, meals, onChange, onResetLearning }: Omit<P
 export default function Report({ meals, swipes, settings, onToast, onAgain, onChange, onResetLearning }: Props) {
   const r = buildReport(meals)
   const learning = (
-    <Fold title="越滑越懂你" note={settings.learning ? '學習中' : '已關閉'}>
+    <Fold title={t('learn.title')} note={t(settings.learning ? 'learn.on' : 'learn.off')}>
       <Learning
         settings={settings}
         swipes={swipes}
@@ -138,63 +143,67 @@ export default function Report({ meals, swipes, settings, onToast, onAgain, onCh
   if (!r.ready)
     return (
       <section className="page">
-        <h1 className="page-title">口味</h1>
+        <h1 className="page-title">{t('report.title')}</h1>
         <div className="report-art">
           <Hippo mood="thinking" size={118} />
         </div>
-        <p className="empty">
-          這個月按過 {r.count} 次「就吃這個」，還差 {r.need} 次就會長出報告。
-        </p>
-        <p className="note">每個月重新計算，滿 {REPORT_MIN} 次才開放。</p>
+        <p className="empty">{t('report.notReady', r.count, r.need)}</p>
+        <p className="note">{t('report.notReadyNote', REPORT_MIN)}</p>
         {learning}
       </section>
     )
 
   const star = r.top[0]
   const Art = FOOD_ART[star.food.id]
-  const names = r.top.map((t) => t.food.name).join('、')
+  const names = r.top.map((x) => foodName(x.food)).join(t('app.listSep'))
 
   return (
     <section className="page">
-      <h1 className="page-title">口味</h1>
-      <p className="lead">本月稱號</p>
+      <h1 className="page-title">{t('report.title')}</h1>
+      <p className="lead">{t('report.badgeLead')}</p>
       <p className="title-badge">{r.title}</p>
 
       <div className="report-art">{Art ? <Art /> : null}</div>
 
       <ul className="plain report-nums">
         <li>
-          <b>最常選</b>：{names} <span className="dim">×{star.count}</span>
+          <b>{t('report.mostPicked')}</b>
+          {t('app.colon')}
+          {names} <span className="dim">{t('report.times', star.count)}</span>
         </li>
         <li>
-          <b>選過幾種</b>：{r.kinds} 種
+          <b>{t('report.kinds')}</b>
+          {t('app.colon')}
+          {t('report.kindsUnit', r.kinds)}
         </li>
         <li>
-          <b>這個月決定了</b>：{r.count} 次
+          <b>{t('report.decided')}</b>
+          {t('app.colon')}
+          {t('report.decidedUnit', r.count)}
         </li>
       </ul>
 
-      <p className="say-box">「{r.comment}」—— 呆呆</p>
+      <p className="say-box">{t('report.comment', r.comment)}</p>
 
       <div className="chips">
         <button className="chip chip-on" onClick={() => onAgain(star.food.id)}>
-          再吃一次{star.food.name}
+          {t('report.againWith', foodName(star.food))}
         </button>
       </div>
 
-      <h2 className="sec">分享報告</h2>
+      <h2 className="sec">{t('report.shareSection')}</h2>
       <SharePanel
         foodId={star.food.id}
-        heading="口味報告"
+        heading={t('report.shareHeading')}
         badge={r.title}
         lead={names}
-        filename={`口味報告-${r.title}`}
-        text={`我這個月的口味稱號是「${r.title}」。`}
+        filename={t('report.shareFilename', r.title)}
+        text={t('report.shareText', r.title)}
         onToast={onToast}
-        label="做一張報告圖"
+        label={t('report.shareLabel')}
       />
 
-      <p className="note">只算這個月、沒標記「後來沒吃」的紀錄，同票並列。不計熱量，也不評論健康。</p>
+      <p className="note">{t('report.note')}</p>
 
       {learning}
     </section>

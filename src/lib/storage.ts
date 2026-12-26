@@ -3,6 +3,7 @@
 
 import { DEFAULT_SETTINGS, type MealRecord, type PocketShop, type Settings, type SwipeRecord } from './select'
 import { twDate, withinDays } from './date'
+import { t } from '../i18n'
 
 export const SCHEMA_VERSION = 1
 const DB_NAME = 'what-to-eat'
@@ -181,16 +182,16 @@ export function parseImport(text: string): { ok: true; data: AppData } | { ok: f
   try {
     raw = JSON.parse(text)
   } catch {
-    return { ok: false, error: '這不是有效的 JSON 檔。' }
+    return { ok: false, error: t('import.notJson') }
   }
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, error: '檔案格式不對。' }
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, error: t('import.badShape') }
   const o = raw as Record<string, unknown>
   if (o.swipe_history !== undefined && !Array.isArray(o.swipe_history))
-    return { ok: false, error: '滑動紀錄的格式不對。' }
-  if (o.meals !== undefined && !Array.isArray(o.meals)) return { ok: false, error: '用餐紀錄的格式不對。' }
-  if (o.pocket !== undefined && !Array.isArray(o.pocket)) return { ok: false, error: '口袋名單的格式不對。' }
+    return { ok: false, error: t('import.badSwipes') }
+  if (o.meals !== undefined && !Array.isArray(o.meals)) return { ok: false, error: t('import.badMeals') }
+  if (o.pocket !== undefined && !Array.isArray(o.pocket)) return { ok: false, error: t('import.badPocket') }
   if (o.settings !== undefined && (typeof o.settings !== 'object' || o.settings === null))
-    return { ok: false, error: '設定的格式不對。' }
+    return { ok: false, error: t('import.badSettings') }
 
   const dateOk = (v: unknown) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
   const swipes = ((o.swipe_history as unknown[]) ?? []).filter(
@@ -210,8 +211,8 @@ export function parseImport(text: string): { ok: true; data: AppData } | { ok: f
       dateOk((m as MealRecord).date),
   )
   if (swipes.length !== ((o.swipe_history as unknown[]) ?? []).length)
-    return { ok: false, error: '滑動紀錄裡有壞掉的資料。' }
-  if (meals.length !== ((o.meals as unknown[]) ?? []).length) return { ok: false, error: '用餐紀錄裡有壞掉的資料。' }
+    return { ok: false, error: t('import.brokenSwipes') }
+  if (meals.length !== ((o.meals as unknown[]) ?? []).length) return { ok: false, error: t('import.brokenMeals') }
   const pocket = ((o.pocket as unknown[]) ?? []).filter(
     (p): p is PocketShop =>
       !!p &&
@@ -221,7 +222,7 @@ export function parseImport(text: string): { ok: true; data: AppData } | { ok: f
       typeof (p as PocketShop).at === 'number',
   )
   if (pocket.length !== ((o.pocket as unknown[]) ?? []).length)
-    return { ok: false, error: '口袋名單裡有壞掉的資料。' }
+    return { ok: false, error: t('import.brokenPocket') }
 
   return {
     ok: true,

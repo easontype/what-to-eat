@@ -1,10 +1,11 @@
 // 配對成功 / 呆呆牽線（PRD 8.1）。
 
-import type { Food } from '../data/foods'
+import { foodName, foodTags, type Food } from '../data/foods'
 import { FOOD_ART } from '../foods/FoodArt'
 import { Hippo, Sheep } from '../characters/Characters'
 import SharePanel from '../components/SharePanel'
 import { proposalText, proposalUrl } from '../lib/share'
+import { t } from '../i18n'
 
 export default function Match({
   food,
@@ -31,44 +32,46 @@ export default function Match({
   onToast: (msg: string) => void
 }) {
   const Art = FOOD_ART[food.id]
+  const name = foodName(food)
+  const tags = foodTags(food)
   return (
     <section className="screen">
-      <h1 className="big">{rescue ? '呆呆牽線' : '配對成功！'}</h1>
-      <p className="lead">{rescue ? '先別左滑，給牠一次機會。' : `你和${food.name}今天有緣。`}</p>
+      <h1 className="big">{t(rescue ? 'match.rescueTitle' : 'match.title')}</h1>
+      <p className="lead">{rescue ? t('match.rescueLead') : t('match.lead', name)}</p>
       <div className="match-stage">
         <Sheep mood="cheer" size={104} className="come come-left" />
         <div className="match-food">{Art ? <Art /> : null}</div>
         <Hippo mood="happy" size={104} className="come come-right" />
       </div>
       <div className="match-tags">
-        <span>{food.tags[0]}</span>
-        <span>{food.tags[1]}</span>
+        <span>{tags[0]}</span>
+        <span>{tags[1]}</span>
       </div>
-      {lastShopName && <p className="note">上次吃的是「{lastShopName}」，決定後可直接前往。</p>}
+      {lastShopName && <p className="note">{t('match.lastShop', lastShopName)}</p>}
       <button className="btn-primary" onClick={onAccept}>
-        就吃這個
+        {t('match.accept')}
       </button>
       <div className="row-links">
         <button className="btn-text" onClick={onRethink}>
-          再想想
+          {t('match.rethink')}
         </button>
         {canSwap && (
           <button className="btn-text" onClick={onSwap}>
-            換一個
+            {t('match.swap')}
           </button>
         )}
         <button className="btn-text" onClick={onToggleShare}>
-          {shareOpen ? '不問了' : '問問對方想不想吃'}
+          {t(shareOpen ? 'match.askClose' : 'match.askOpen')}
         </button>
       </div>
       {shareOpen && (
         <SharePanel
           foodId={food.id}
-          heading="今天想吃這個"
-          badge={food.name}
-          lead={proposalText(food.name)}
-          filename={`敲碗吧-${food.name}`}
-          text={proposalText(food.name)}
+          heading={t('match.shareHeading')}
+          badge={name}
+          lead={proposalText(name)}
+          filename={t('share.filename', name)}
+          text={proposalText(name)}
           url={proposalUrl(food.id, location.href)}
           onToast={onToast}
         />

@@ -2,6 +2,7 @@
 // 這一層不碰畫面也不碰儲存，方便測試。
 
 import { FOODS, shuffled, type Cuisine, type Food, type Meal } from '../data/foods'
+import { detectLang, type Lang } from '../i18n'
 import { currentMeal, twDate, withinDays } from './date'
 
 export type Dir = 'yes' | 'no'
@@ -67,6 +68,8 @@ export function lastShop(pocket: readonly PocketShop[], food: string): PocketSho
 }
 
 export type Settings = {
+  /** 介面語言（PRD 19.2）。第一次用瀏覽器語言判斷，之後以這裡為準 */
+  lang: Lang
   noBeef: boolean
   noPork: boolean
   noSeafood: boolean
@@ -92,6 +95,8 @@ export type Settings = {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
+  // 第一次開啟（或舊備份沒有這個欄位）時照瀏覽器語言，之後使用者改過就以儲存的為準
+  lang: detectLang(),
   noBeef: false,
   noPork: false,
   noSeafood: false,

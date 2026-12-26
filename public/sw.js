@@ -2,11 +2,11 @@
 // 刻意寫得很小，不裝 workbox，也不需要建置步驟：
 // 檔名有雜湊，先列清單會過期，所以改成「用過就存起來」。
 
-const VERSION = 'v1'
+const VERSION = 'v2'
 const CACHE = 'what-to-eat-' + VERSION
 
 // 安裝時先把外殼抓下來，之後第一次離線打開才有東西可以顯示
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg']
+const SHELL = ['./', './index.html', './manifest.webmanifest', './manifest-en.webmanifest', './icon.svg']
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
