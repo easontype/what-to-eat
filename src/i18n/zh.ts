@@ -58,6 +58,10 @@ export const zh = {
   'swipe.yesAria': '可以吃',
   'swipe.back': '返回上一張',
 
+  /* ---------- 食物插圖的替代文字（給螢幕閱讀器） ---------- */
+  /** 中文版每張圖都有手寫的圖說，直接用那一句 */
+  'art.alt': (drawing: string) => drawing,
+
   /* ---------- 卡面 ---------- */
   'card.explore': '沒看過的',
   'card.stampYes': '可以吃',

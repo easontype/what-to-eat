@@ -11,12 +11,12 @@ export const FOOD_CODES: readonly string[] = FOODS.map((f) => f.id)
 
 /**
  * 提案連結要用的正式網址。
- * 現在是空的，代表連結會指向「目前開著的這一頁」——在 Artifact 私人連結裡
- * 傳出去只會回到同一個預覽頁，別人打不開。
- * 之後 App 或公開網址好了，只要把這一行換成正式網址（結尾不要加斜線），
- * 例如 'https://example.com/eat'，整個 App 的分享連結就會一起換過去。
+ * 這是對外公開的那一個，分享出去別人打得開。
+ * 留空的話連結會指向「目前開著的這一頁」（例如 Artifact 的私人連結），
+ * 那種連結傳給別人只會回到同一個預覽頁。
+ * 換網址只要改這一行，整個 App 的分享連結就會一起換過去。
  */
-export const APP_BASE = ''
+export const APP_BASE: string = 'https://aibazhaocat.com/what-to-eat/'
 
 /** 現在的連結是不是只對自己有效（還沒設定正式網址） */
 export const isPreviewLink = () => APP_BASE === ''

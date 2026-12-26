@@ -31,7 +31,7 @@ import {
 } from './select'
 import { currentMeal, daysBetween, twDate, twMonth, withinDays } from './date'
 import { migrate, parseImport, prune, SCHEMA_VERSION } from './storage'
-import { FOOD_CODES, parseRoute, proposalText, proposalUrl } from './share'
+import { APP_BASE, FOOD_CODES, isPreviewLink, parseRoute, proposalText, proposalUrl } from './share'
 import { REPORT_MIN, buildReport, monthMeals } from './report'
 
 const NOW = Date.parse('2026-12-25T06:00:00Z') // 台灣時間 2026-12-25 14:00（午餐）
@@ -624,7 +624,8 @@ describe('提案連結（PRD 8.1）', () => {
   })
 
   it('連結只帶食物代碼，舊的 hash 和查詢字串都拿掉', () => {
-    const u = proposalUrl('ramen', 'https://example.com/app/?a=1#/eat/sushi')
+    // 第三個參數留空＝還沒設定正式網址，連結要指向目前這一頁
+    const u = proposalUrl('ramen', 'https://example.com/app/?a=1#/eat/sushi', '')
     expect(u).toBe('https://example.com/app/#/eat/ramen')
     expect(u).not.toMatch(/name|meal|pocket|history/)
   })
@@ -636,6 +637,15 @@ describe('提案連結（PRD 8.1）', () => {
     expect(proposalUrl('ramen', 'https://preview.test/x', 'https://example.com')).toBe(
       'https://example.com/#/eat/ramen',
     )
+  })
+
+  it('已經設定公開網址，分享連結就指向它', () => {
+    expect(APP_BASE).not.toBe('')
+    expect(isPreviewLink()).toBe(false)
+    const u = proposalUrl('ramen', 'https://whatever.local/preview')
+    expect(u).toBe(APP_BASE + '#/eat/ramen')
+    expect(u).not.toMatch(/name|meal|pocket|history/)
+    expect(parseRoute(new URL(u).hash)).toMatchObject({ kind: 'eat' })
   })
 
   it('組出來的連結自己解析得回同一張卡', () => {

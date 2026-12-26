@@ -2,6 +2,7 @@
 // 共用碗／盤／盒／袋／杯底座，只更換主料。不畫品牌、包裝或商標，不用照片。
 
 import type { ReactElement, ReactNode } from 'react'
+import { t } from '../i18n'
 
 const L = '#6b463f' // 線條
 const CREAM = '#ffeadb'
@@ -23,7 +24,7 @@ function Art({ children, label }: { children: ReactNode; label: string }) {
       viewBox={VB}
       className="food-art"
       role="img"
-      aria-label={label}
+      aria-label={t('art.alt', label)}
       fill="none"
       stroke={L}
       strokeWidth="3.5"

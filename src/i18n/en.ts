@@ -58,6 +58,12 @@ export const en: Dict = {
   'swipe.yesAria': "I'd eat it",
   'swipe.back': 'Back one card',
 
+  /* ---------- alt text for the food illustrations (screen readers) ---------- */
+  /** 74 hand-written picture descriptions exist in Chinese only, so English gets
+   *  one generic line rather than a machine-translated one. The dish name sits
+   *  right next to the image anyway. */
+  'art.alt': (_drawing: string) => 'Food illustration',
+
   /* ---------- card face ---------- */
   'card.explore': 'New to you',
   'card.stampYes': "I'd eat it",
