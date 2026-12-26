@@ -81,6 +81,10 @@ export type Settings = {
   learningResetAt: number
   seenHint: boolean
   askedDislikes: boolean
+  /** 總共發過幾輪，用來決定什麼時候提示「加到主畫面」（PRD 11） */
+  rounds: number
+  /** 「加到主畫面」的提示已經關掉了 */
+  installHintDone: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -95,6 +99,8 @@ export const DEFAULT_SETTINGS: Settings = {
   learningResetAt: 0,
   seenHint: false,
   askedDislikes: false,
+  rounds: 0,
+  installHintDone: false,
 }
 
 export const DECK_SIZE = 8

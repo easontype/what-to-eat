@@ -483,6 +483,7 @@ describe('提案連結（PRD 8.1）', () => {
       '#/eat/<script>',
       '#/eat/' + 'a'.repeat(200),
       '#/dev/ad',
+      '#/privacy/x',
       '#',
       '',
     ]) {
@@ -492,6 +493,13 @@ describe('提案連結（PRD 8.1）', () => {
 
   it('開發用的角色對照頁還認得', () => {
     expect(parseRoute('#/dev/characters').kind).toBe('dev')
+  })
+
+  it('隱私說明有自己的固定網址', () => {
+    expect(parseRoute('#/privacy').kind).toBe('privacy')
+    // 多一層或少一層都不算
+    expect(parseRoute('#/privacy/x').kind).toBe('home')
+    expect(parseRoute('#privacy').kind).toBe('home')
   })
 
   it('白名單就是全部食物卡的代碼', () => {

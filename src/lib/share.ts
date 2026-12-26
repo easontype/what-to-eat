@@ -20,7 +20,7 @@ export const APP_BASE = ''
 /** 現在的連結是不是只對自己有效（還沒設定正式網址） */
 export const isPreviewLink = () => APP_BASE === ''
 
-export type Route = { kind: 'home' } | { kind: 'dev' } | { kind: 'eat'; food: Food }
+export type Route = { kind: 'home' } | { kind: 'dev' } | { kind: 'privacy' } | { kind: 'eat'; food: Food }
 
 /**
  * 解析網址的 hash。
@@ -29,6 +29,8 @@ export type Route = { kind: 'home' } | { kind: 'dev' } | { kind: 'eat'; food: Fo
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#/, '')
   if (path === '/dev/characters') return { kind: 'dev' }
+  // 隱私說明要有固定網址，之後可以直接給商店或測試者（PRD 12）
+  if (path === '/privacy') return { kind: 'privacy' }
   const m = /^\/eat\/([A-Za-z]{1,30})$/.exec(path)
   if (!m) return { kind: 'home' }
   const food = foodById(m[1].toLowerCase())

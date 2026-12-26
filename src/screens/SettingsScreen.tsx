@@ -180,10 +180,22 @@ export default function SettingsScreen({
           刪除全部資料
         </button>
       )}
+      <h2 className="sec">隱私說明</h2>
+      <p className="note">
+        資料存在哪裡、會不會上傳、會連到外面的哪些地方，全部寫在這一頁。
+      </p>
+      <a className="chip chip-link" href="#/privacy">
+        看隱私說明
+      </a>
+
       <p className="note">
         本程式不保證店家營業狀態與口味，也不提供過敏安全判斷，一切請依實際店家情況為主。
-        <br />
-        角色對照頁（開發用）：<a href="#/dev/characters">#/dev/characters</a>
+        {import.meta.env.DEV && (
+          <>
+            <br />
+            角色對照頁（開發用）：<a href="#/dev/characters">#/dev/characters</a>
+          </>
+        )}
       </p>
     </section>
   )

@@ -2,13 +2,14 @@
 <html lang="zh-Hant">
   <head>
     <meta charset="utf-8" />
-    <title>手機寬度檢查</title>
+    <title>手機寬度檢查（開發用）</title>
     <style>
       body { margin: 0; background: #ddd; font: 13px sans-serif; display: flex; gap: 12px; padding: 8px }
       figure { margin: 0 }
       iframe { border: 2px solid #333; background: #fff; display: block }
     </style>
   </head>
+  <!-- 只放在專案根目錄，不在 public/，所以 npm run dev 看得到，npm run build 不會打包進去 -->
   <body>
     <figure><figcaption>360 × 720</figcaption><iframe src="/" width="360" height="720"></iframe></figure>
     <figure><figcaption>390 × 720</figcaption><iframe src="/" width="390" height="720"></iframe></figure>

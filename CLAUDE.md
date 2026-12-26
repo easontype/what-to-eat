@@ -9,6 +9,8 @@
 npm install        # 第一次
 npm run dev        # 開發，http://localhost:5173
 npm run dev -- --host   # 同一個 Wi-Fi 的手機也能開
+# 檢查 360px：npm run dev 之後開 http://localhost:5173/dev-frame.html
+# （dev-frame.html 在專案根目錄，不在 public/，所以不會被打包上線）
 npm run build      # 打包到 dist/
 npm run preview    # 預覽打包後的結果
 npx tsc -b         # 只做型別檢查
@@ -46,8 +48,11 @@ node scripts/make-artifact.mjs      # 打包成 artifact.html（發佈成私人�
   設定頁改成可展開的「味覺設定」「口袋名單」、兩份卡片清單合併成一排「品項」（藍＝會出現／白＝不會出現）、
   「越滑越懂你」搬到口味頁並加白話解釋、標題列可以**手動切餐期**。
   架構整改：一輪的狀態機抽成 `lib/round.ts` 純函式，七個畫面抽成 `screens/`。**119 項測試**。
+- **上線前三項完成**：開發頁已從正式版移除（打包後搜不到）、隱私說明 `#/privacy`、
+  PWA（manifest + 自寫 service worker，實測關掉伺服器仍可開啟與記錄）。121 項測試。
 - M3 還沒做：是否新增料理類別（等他看過補完的卡再決定）。
-- 上線前還缺：正式名稱、隱私說明、客服信箱、移掉開發頁、PWA、公開網址、真機測試。
+- **上線前還缺（多半要產品負責人出手）**：正式名稱、角色名稱查重、客服信箱、公開網址、真機與多瀏覽器測試。
+- `dist/favicon.svg` 和 `dist/icons.svg` 沒有人引用（favicon.svg 還是 Vite 預設的紫色圖示），公開前建議移除。
 - 公開網址暫緩（產品負責人決定）。網頁廣告要 AdSense、需本人申請且先有公開網址，所以廣告位只預留空間不接。
 
 ## 檔案地圖
@@ -76,9 +81,12 @@ node scripts/make-artifact.mjs      # 打包成 artifact.html（發佈成私人�
 | `src/components/Fold.tsx` | 可展開收起的設定欄 |
 | `src/screens/Records.tsx`、`SettingsScreen.tsx` | 紀錄頁、設定頁（味覺設定／口袋名單兩個設定欄） |
 | `src/screens/DevCharacters.tsx` | `#/dev/characters` 對照頁，正式版不公開 |
-| `public/dev-frame.html` | `/dev-frame.html`，用 360 / 390 兩個框檢查手機寬度，正式版要移除 |
+| `dev-frame.html`（專案根目錄） | 用 360 / 390 兩個框檢查手機寬度。只有 `npm run dev` 看得到，不會進 `dist/` |
+| `public/manifest.webmanifest`、`public/sw.js`、`public/icon.svg` | PWA：安裝資訊、離線快取、圖示 |
+| `src/screens/Privacy.tsx` | 隱私說明，網址 `#/privacy` |
 
-開發用網址：`#/dev/characters` 角色對照頁、`#/dev/ad` 把預留的廣告位畫出外框。
+開發用網址（**只在 `npm run dev` 有效**，正式打包會被整段移除）：
+`#/dev/characters` 角色對照頁、`#/dev/ad` 把預留的廣告位畫出外框。
 
 ## 不要做
 

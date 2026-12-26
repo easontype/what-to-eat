@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { Food } from '../data/foods'
 import { Hippo } from '../characters/Characters'
 import { FlyAway, IconBowl, IconNo, IconYes, SwipeCard, type Dir } from '../components/Cards'
+import InstallHint from '../components/InstallHint'
 import { MEALS, mealLabel, type Meal } from '../lib/date'
 
 export type FlyState = { food: Food; dir: Dir; fromX: number; seq: number } | null
@@ -24,6 +25,8 @@ export default function Swipe({
   onFixSettings,
   onPickMeal,
   intros,
+  showInstall,
+  onInstallDone,
 }: {
   foods: Food[]
   idx: number
@@ -44,6 +47,9 @@ export default function Swipe({
   onPickMeal: (m: Meal | null) => void
   /** 食物 id → 這次要顯示的那一句自介（三句輪替） */
   intros: Map<string, string>
+  /** 要不要顯示「加到主畫面」的提示（第二輪之後，PRD 11） */
+  showInstall: boolean
+  onInstallDone: () => void
 }) {
   const [pickerOpen, setPickerOpen] = useState(false)
   if (foods.length === 0)
@@ -115,6 +121,8 @@ export default function Swipe({
           {say}
         </p>
       )}
+
+      {showInstall && <InstallHint onDone={onInstallDone} />}
 
       <div className="deck">
         {visible.map((f, i) => (

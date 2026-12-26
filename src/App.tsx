@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { foodById, type Food } from './data/foods'
 import { IconBook, IconBowl, IconChart, IconGear, prefersReduced, type Dir } from './components/Cards'
 import Accepted from './screens/Accepted'
-import DevCharacters from './screens/DevCharacters'
 import Finals from './screens/Finals'
 import Match from './screens/Match'
+import Privacy from './screens/Privacy'
 import Proposal from './screens/Proposal'
 import Records from './screens/Records'
 import Report from './screens/Report'
@@ -41,6 +41,10 @@ import {
 import './App.css'
 
 type Tab = 'swipe' | 'records' | 'report' | 'settings'
+
+// 開發用的對照頁。import.meta.env.DEV 在正式打包時是 false，
+// 整個三元運算連同那個動態 import 都會被搖掉，不會進到正式版。
+const DevCharacters = import.meta.env.DEV ? lazy(() => import('./screens/DevCharacters')) : null
 
 export default function App() {
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash))
@@ -86,7 +90,12 @@ export default function App() {
   const swipeLog = data?.swipe_history
   const intros = useMemo(() => introsFor(deckFoods, swipeLog ?? []), [deckFoods, swipeLog])
 
-  if (route.kind === 'dev') return <DevCharacters />
+  if (DevCharacters && route.kind === 'dev')
+    return (
+      <Suspense fallback={<main className="wrap loading">載入中…</main>}>
+        <DevCharacters />
+      </Suspense>
+    )
   if (!data) return <main className="wrap loading">載入中…</main>
 
   /* ---------- 共用 ---------- */
@@ -100,11 +109,17 @@ export default function App() {
   /** 發新的一輪，帶上目前（可能是手動挑的）餐期 */
   const dealRound = (d: AppData, meal: Meal | null = mealPick) =>
     makeRound(d, Date.now(), Math.random, meal ?? undefined)
+
+  /** 發一輪並把輪數加一（用來決定什麼時候提示「加到主畫面」） */
+  const dealAndCount = (d: AppData, meal: Meal | null = mealPick) => ({
+    settings: { ...d.settings, rounds: (d.settings.rounds ?? 0) + 1 },
+    current_round: dealRound(d, meal),
+  })
   const newRound = () => {
     setFlyAway(null)
     setSay('')
     setShareOpen(false)
-    setRound(dealRound(cur()))
+    save(dealAndCount(cur()))
   }
 
   /** 換餐期就重發這一輪，不然什麼都沒發生 */
@@ -288,8 +303,8 @@ export default function App() {
 
   /* ---------- 版面 ---------- */
 
-  // 廣告位平常看不見（只佔位置）。要檢查版面時開 #/dev/ad 就會畫出外框。
-  const adDebug = location.hash === '#/dev/ad'
+  // 廣告位平常看不見（只佔位置）。開發時開 #/dev/ad 會畫出外框，正式版沒有這個。
+  const adDebug = import.meta.env.DEV && location.hash === '#/dev/ad'
 
   const nav = (
     <nav className="tabs" aria-label="主要導覽">
@@ -324,7 +339,7 @@ export default function App() {
       )}
       <div className="bottom">
         {/* 預留的廣告位：只佔位置，網頁版不放廣告（DECISIONS.md）。
-            加 #/dev/ad 會顯示外框，方便檢查有沒有跑版。 */}
+            開發時加 #/dev/ad 會顯示外框，方便檢查有沒有跑版。 */}
         <div className={'ad-slot' + (adDebug ? ' ad-slot-dev' : '')} aria-hidden="true">
           {adDebug && <span>廣告位 50px（網頁版不顯示）</span>}
         </div>
@@ -332,6 +347,16 @@ export default function App() {
       </div>
     </main>
   )
+
+  if (route.kind === 'privacy')
+    return shell(
+      <Privacy
+        onBack={() => {
+          clearRoute()
+          setTab('settings')
+        }}
+      />,
+    )
 
   /* 收到提案：代碼不在白名單的話，parseRoute 已經導回首頁了 */
   if (route.kind === 'eat')
@@ -458,6 +483,8 @@ export default function App() {
       onFixSettings={() => setTab('settings')}
       onPickMeal={pickMeal}
       intros={intros}
+      showInstall={(data.settings.rounds ?? 0) >= 2 && !data.settings.installHintDone}
+      onInstallDone={() => save({ settings: { ...cur().settings, installHintDone: true } })}
     />,
   )
 }

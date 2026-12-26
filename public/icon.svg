@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="今天吃什麼：一碗冒著熱氣的麵">
+  <!-- 背景鋪滿，maskable 用；主體收在中央 80% 的安全區內 -->
+  <rect width="512" height="512" fill="#fff6e6"/>
+  <g fill="none" stroke="#6b463f" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 熱氣 -->
+    <path d="M196 148c-26-30 26-47 0-77"/>
+    <path d="M256 134c-26-30 26-47 0-77"/>
+    <path d="M316 148c-26-30 26-47 0-77"/>
+    <!-- 碗 -->
+    <path d="M108 236c0 92 60 140 148 140s148-48 148-140Z" fill="#b9d6ea"/>
+    <ellipse cx="256" cy="236" rx="148" ry="44" fill="#f8d98a"/>
+    <!-- 麵 -->
+    <path d="M152 232q28 24 56 0t56 0 56 0 40 0" stroke-width="15"/>
+    <path d="M168 258q28 22 54 0t54 0 54 0" stroke-width="15"/>
+    <!-- 碗底 -->
+    <path d="M214 376h84" stroke-width="22"/>
+  </g>
+</svg>

@@ -302,6 +302,16 @@ describe('手動切餐期', () => {
   })
 })
 
+describe('舊資料升級（PWA 新增的設定欄位）', () => {
+  it('舊備份沒有 rounds／installHintDone 時補上預設值，其餘不動', async () => {
+    const { migrate } = await import('./storage')
+    const d = migrate({ settings: { noBeef: true }, meals: [], swipe_history: [] })
+    expect(d.settings.rounds).toBe(0)
+    expect(d.settings.installHintDone).toBe(false)
+    expect(d.settings.noBeef).toBe(true)
+  })
+})
+
 describe('結局不受畫面影響', () => {
   it('同一份資料、同一組亂數，算兩次結果一樣', () => {
     const d = swipeAll(fresh(), 5)

@@ -855,3 +855,56 @@
   padding: 4px 12px;
   font-size: 15px;
 }
+
+/* ---- 隱私說明 ---- */
+/* 連結長得像 chip，但要自己補上 inline-flex 置中 */
+.chip-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  margin-top: 4px;
+}
+.prose .sec {
+  margin-top: 24px;
+}
+.prose .note-list {
+  font-size: 15px;
+  line-height: 1.75;
+}
+.prose .note-list li + li {
+  margin-top: 8px;
+}
+.prose .note {
+  opacity: 0.85;
+}
+
+/* ---- 加到主畫面的提示 ---- */
+/* 擠在牌堆上面，所以要很矮：文字一欄、按鈕一欄，排不下才換行 */
+.install-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border: 3px dashed var(--line);
+  border-radius: 14px;
+  padding: 6px 10px;
+  margin: 0 0 8px;
+  background: var(--card);
+}
+.install-hint p {
+  flex: 1 1 150px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  opacity: 0.8;
+}
+.install-acts {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.install-hint .chip {
+  min-height: 36px;
+  padding: 2px 12px;
+  font-size: 14px;
+}
