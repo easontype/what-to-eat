@@ -51,6 +51,7 @@ node scripts/make-artifact.mjs      # 打包成 artifact.html（發佈成私人�
 - **上線前三項完成**：開發頁已從正式版移除（打包後搜不到）、隱私說明 `#/privacy`、
   PWA（manifest + 自寫 service worker，實測關掉伺服器仍可開啟與記錄）。121 項測試。
 - **上線前補卡完成**：62 張卡，每一類都 ≥3 張（韓式 4、東南亞 4）。客服信箱已填 `chengailab1120@gmail.com`。
+- **敲碗動畫與音效完成**：敲碗 0.56 秒動畫（筷子敲兩下、碗凹、漣漪、叩！），六種 Web Audio 合成音效＋震動，設定頁可分開關。129 項測試。
 - M3 還沒做：是否新增料理類別（產品負責人指定上線後再補）。
 - **上線前還缺（多半要產品負責人出手）**：正式名稱、角色名稱查重、公開網址、真機與多瀏覽器測試。
 - `dist/favicon.svg` 和 `dist/icons.svg` 沒有人引用（favicon.svg 還是 Vite 預設的紫色圖示），公開前建議移除。
@@ -67,6 +68,8 @@ node scripts/make-artifact.mjs      # 打包成 artifact.html（發佈成私人�
 | `src/App.tsx` | 狀態、路由、版面。畫面在 `screens/`，一輪的規則在 `lib/round.ts` |
 | `src/lib/round.ts` | 一輪的狀態機（5.2、7.3）。純函式，不碰畫面，所以測得到 |
 | `src/lib/intro.ts` | 三句自介輪替（PRD 17） |
+| `src/lib/sfx.ts` | 六種音效＋震動。全部 Web Audio 當場合成，沒有音檔 |
+| `src/components/KnockFx.tsx` | 敲碗動畫覆蓋層（CSS 在 `App.css` 最下面） |
 | `src/screens/Swipe.tsx`、`Match.tsx`、`Accepted.tsx`、`Finals.tsx`、`Proposal.tsx` | 五個主要畫面 |
 | `src/components/Cards.tsx` | 卡片、滑卡手勢、飛出動畫、圖示 |
 | `src/lib/select.ts` | 選牌（7.1）、個人權重（7.2）、決賽（7.3）。不碰畫面也不碰儲存，方便測試 |
