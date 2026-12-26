@@ -360,3 +360,12 @@ PRD 第 13 節寫「P0 免費、沒有廣告」，P1 才賣 30 元的卡包。�
 這一步沒做之前，`DECISIONS.md` 裡「廣告與買斷只做在 Android App」那條都還不能開始。
 新個人開發者帳號的測試者與天數規定、Play 抽成、AdMob 開通條件**規定會變，動工前再查一次官方頁面**，不要照這份文件的記憶走。
 
+
+## 包裝成 Android App：選 Capacitor（2026-12-26，M5 規劃）
+
+| 決定 | 原因 |
+|---|---|
+| 用 **Capacitor** 把 `dist/` 包進 APK，不用 TWA／Bubblewrap | TWA 要求 `https://aibazhaocat.com/.well-known/assetlinks.json`，網域根目錄是**另一個 repo**（`easontype.github.io`）在服務，這個專案只住在 `/what-to-eat/` 子路徑，放不了。而且 TWA 裡沒有 AdMob，買斷要繞 Digital Goods API；Capacitor 兩者都有官方外掛 |
+| 接受「App 版看不到網頁版的紀錄」 | IndexedDB 綁來源，Capacitor 的 App 是 `https://localhost`，和網站不同源。現成的匯出／匯入備份就是搬家的路，上架說明要寫 |
+| 招募**在上傳封閉測試之前**就開始，不是上架之後 | 14 天的鐘要「12 人同時在裡面」才算數，人不夠就空轉。先養 15–18 人名單，上傳當天一起加入 |
+| 規劃與官方規定查證結果寫在 `TODO-M5.md` | 規定會變，那份文件每條官方規定都標了出處與「開工前重查」 |
