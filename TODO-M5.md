@@ -20,9 +20,9 @@
 | 缺什麼 | 現況 | 要做什麼 |
 |---|---|---|
 | **PNG 圖示** | `public/icon.svg` 只有 SVG | Android 和 Play 都只吃 PNG。要產 512×512（Play 商店用）＋ 各 density 的 launcher icon ＋ 自適應圖示的前景/背景 |
-| **功能圖片** | 無 | Play 商店必填 1024×500 |
-| **手機截圖** | 無 | Play 商店至少 2 張，建議直接用 360px 的真機截圖 |
-| **套件名稱** | 無 | 例如 `com.aibazhaocat.knockknock`。**上架後改不了**，想清楚再填 |
+| **功能圖片** | **已做**：`store/graphics/{zh,en}-feature-graphic.png`（1024×500） | — |
+| **手機截圖** | **已做**：`store/screenshots/` 中英文各 6 張（720×1278），另有 `store/graphics/` 的 12 張加字示意圖 | — |
+| **套件名稱** | **已定：`com.aibazhaocat.knockknock`**（產品負責人 2026-12-26 決定） | 上架後改不了，不要再動 |
 | **簽署金鑰** | 無 | 用 Play App Signing。上傳金鑰的 keystore 和密碼**產品負責人自己保管**，不進 git（`.gitignore` 要擋 `*.keystore`、`*.jks`、`key.properties`） |
 | **隱私權政策網址** | App 內有隱私說明畫面 | Play 要一個**公開網頁網址**。拿現有的隱私說明文字另開一頁放在站台上 |
 | **資料安全表單** | — | 照實填：資料只存在裝置上、沒有後端、不上傳。等接了 AdMob 再改成「廣告識別碼」那一項 |
