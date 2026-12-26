@@ -908,3 +908,131 @@
   padding: 2px 12px;
   font-size: 14px;
 }
+
+/* ---- 敲碗動畫 ---- */
+/* 蓋在最上層的一次性動畫，0.56 秒後 App 會把它拿掉。不擋點擊。 */
+.knockfx {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.knockfx-stage {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  display: grid;
+  place-items: center;
+}
+.knockfx-bowl {
+  width: 128px;
+  height: 108px;
+  overflow: visible;
+}
+/* 碗被敲到的那一下：往下一縮，再彈回來 */
+.knockfx-shake {
+  transform-origin: 60px 94px;
+  animation: knock-shake 0.56s ease-out both;
+}
+@keyframes knock-shake {
+  0%,
+  18% {
+    transform: none;
+  }
+  26% {
+    transform: translateY(5px) scaleY(0.9) scaleX(1.06);
+  }
+  40% {
+    transform: translateY(-2px) scaleY(1.04) scaleX(0.98);
+  }
+  52% {
+    transform: translateY(3px) scaleY(0.95) scaleX(1.03);
+  }
+  70%,
+  100% {
+    transform: none;
+  }
+}
+/* 筷子敲兩下，和音效的「叩叩」對齊 */
+.knockfx-sticks {
+  transform-origin: 50px 6px;
+  animation: knock-sticks 0.56s ease-out both;
+}
+@keyframes knock-sticks {
+  0% {
+    transform: translateY(-26px) rotate(-14deg);
+  }
+  18% {
+    transform: translateY(0) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-14px) rotate(-8deg);
+  }
+  46% {
+    transform: translateY(0) rotate(0deg);
+  }
+  70%,
+  100% {
+    transform: translateY(-30px) rotate(-10deg);
+    opacity: 0;
+  }
+}
+/* 三圈漣漪依序散開 */
+.knockfx-ring {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border: 3.5px solid var(--line);
+  border-radius: 50%;
+  opacity: 0;
+  animation: knock-ring 0.56s ease-out both;
+}
+.knockfx-ring2 {
+  animation-delay: 0.08s;
+}
+.knockfx-ring3 {
+  animation-delay: 0.16s;
+}
+@keyframes knock-ring {
+  0%,
+  18% {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+.knockfx-word {
+  position: absolute;
+  top: -6px;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--line);
+  animation: knock-word 0.56s ease-out both;
+}
+@keyframes knock-word {
+  0%,
+  20% {
+    transform: translateY(10px) scale(0.6);
+    opacity: 0;
+  }
+  36% {
+    transform: translateY(-6px) scale(1.1);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(-14px) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-22px) scale(1);
+    opacity: 0;
+  }
+}

@@ -11,6 +11,8 @@ import Records from './screens/Records'
 import Report from './screens/Report'
 import SettingsScreen from './screens/SettingsScreen'
 import Swipe, { type FlyState } from './screens/Swipe'
+import KnockFx from './components/KnockFx'
+import { setHapticsOn, setSfxOn, sfx } from './lib/sfx'
 import { currentMeal, twDate, type Meal } from './lib/date'
 import { introOf, introsFor, seenMap } from './lib/intro'
 import { parseRoute, type Route } from './lib/share'
@@ -61,6 +63,8 @@ export default function App() {
   const [shareOpen, setShareOpen] = useState(false)
   /** 手動挑的餐期。null＝照現在的時間判斷。只留在這次開啟，重新整理就回到自動 */
   const [mealPick, setMealPick] = useState<Meal | null>(null)
+  /** 敲碗動畫正在跑。跑完才真的配對，順便擋掉連點 */
+  const [knocking, setKnocking] = useState(false)
 
   useEffect(() => {
     const f = () => setRoute(parseRoute(location.hash))
@@ -71,6 +75,23 @@ export default function App() {
   useEffect(() => {
     loadAll().then((d) => setState(d.current_round ? d : { ...d, current_round: makeRound(d) }))
   }, [])
+
+  // 音效與震動的開關存在設定裡，讀到就告訴 sfx 模組
+  const soundOn = state?.settings.sound
+  const hapticsPref = state?.settings.haptics
+  useEffect(() => {
+    setSfxOn(soundOn !== false)
+    setHapticsOn(hapticsPref !== false)
+  }, [soundOn, hapticsPref])
+
+  // 配對成功的那一聲。放在這裡而不是按鈕上，決賽、救援、敲碗三條路都會響
+  const phase = state?.current_round?.phase
+  const prevPhase = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    // 只在「剛剛配對成功」的那一刻響。重新整理時本來就停在配對頁，不該再響一次
+    if (phase === 'matched' && prevPhase.current && prevPhase.current !== 'matched') sfx('match')
+    prevPhase.current = phase
+  }, [phase])
 
   useEffect(() => {
     if (!toast) return
@@ -136,11 +157,26 @@ export default function App() {
     setRoute({ kind: 'home' })
   }
 
+  /** 會影響「哪些卡能出現」的設定。只有這些改了才需要重發這一輪 */
+  const FILTER_KEYS: (keyof Settings)[] = [
+    'noBeef',
+    'noPork',
+    'noSeafood',
+    'noSpicy',
+    'vegetarian',
+    'excluded',
+    'allowed',
+    'learning',
+    'learningResetAt',
+  ]
+
   const changeSettings = (part: Partial<Settings>) => {
     const data = cur()
-    // 不吃設定改了就重發這一輪，免得被排除的食物還留在卡組裡
     const settings = { ...data.settings, ...part }
-    save({ settings, current_round: dealRound({ ...data, settings }) })
+    // 不吃設定改了就重發這一輪，免得被排除的食物還留在卡組裡。
+    // 音效、震動這種不影響卡組的開關不重發，不然滑到一半會被洗掉。
+    const refill = Object.keys(part).some((k) => FILTER_KEYS.includes(k as keyof Settings))
+    save(refill ? { settings, current_round: dealRound({ ...data, settings }) } : { settings })
   }
 
   /** 套用一個 Step：存資料、換台詞 */
@@ -156,12 +192,35 @@ export default function App() {
   const commit = (d: Dir, fromX = 0) => {
     const step = commitSwipe(cur(), d)
     if (!step) return
+    sfx(d === 'yes' ? 'swipeYes' : 'swipeNo')
     if (!prefersReduced()) setFlyAway({ food: step.food, dir: d, fromX, seq: Date.now() })
     apply(step)
   }
 
-  const knock = () => apply(knockRound(cur()))
-  const back = () => apply(stepBack(cur()))
+  /**
+   * 敲碗：先放動畫和音效，0.56 秒後才真的配對。
+   * `knocking` 期間不接第二下（PRD 6.4：連點不得重複送出）。
+   */
+  const knock = () => {
+    if (knocking) return
+    // 先確認這一下敲得成，不然動畫跑完什麼也沒發生
+    if (!knockRound(cur())) return
+    sfx('knock')
+    if (prefersReduced()) {
+      apply(knockRound(cur()))
+      return
+    }
+    setKnocking(true)
+    setTimeout(() => {
+      setKnocking(false)
+      apply(knockRound(cur()))
+    }, 560)
+  }
+
+  const back = () => {
+    if (apply(stepBack(cur()))) sfx('tap')
+    else sfx('nope')
+  }
 
   /* ---------- 結果 ---------- */
 
@@ -329,8 +388,19 @@ export default function App() {
     </nav>
   )
 
+  /**
+   * 所有按鈕的輕回饋音，一次掛在最外層就好，不用每顆按鈕自己接。
+   * 滑卡、敲碗、返回那幾顆有自己的聲音，標上 `data-sfx="off"` 跳過。
+   */
+  const tapSound = (e: React.MouseEvent<HTMLElement>) => {
+    const el = (e.target as HTMLElement).closest('button, a.chip') as HTMLElement | null
+    if (!el || el.hasAttribute('disabled') || el.dataset.sfx === 'off') return
+    sfx('tap')
+  }
+
   const shell = (inner: ReactNode) => (
-    <main className="wrap">
+    <main className="wrap" onClickCapture={tapSound}>
+      {knocking && <KnockFx />}
       {inner}
       {toast && (
         <p className="toast" role="status">

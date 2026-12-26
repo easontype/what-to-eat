@@ -310,6 +310,21 @@ describe('舊資料升級（PWA 新增的設定欄位）', () => {
     expect(d.settings.installHintDone).toBe(false)
     expect(d.settings.noBeef).toBe(true)
   })
+
+  it('舊備份沒有 sound／haptics 時補上預設值（都開著）', async () => {
+    const { migrate } = await import('./storage')
+    const d = migrate({ settings: { noPork: true }, meals: [], swipe_history: [] })
+    expect(d.settings.sound).toBe(true)
+    expect(d.settings.haptics).toBe(true)
+    expect(d.settings.noPork).toBe(true)
+  })
+
+  it('舊備份如果把音效關著，升級後仍然是關著', async () => {
+    const { migrate } = await import('./storage')
+    const d = migrate({ settings: { sound: false }, meals: [], swipe_history: [] })
+    expect(d.settings.sound).toBe(false)
+    expect(d.settings.haptics).toBe(true)
+  })
 })
 
 describe('結局不受畫面影響', () => {

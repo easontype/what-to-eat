@@ -148,21 +148,21 @@ export default function Swipe({
       </div>
 
       <div className="actions">
-        <button className="act act-no" onClick={() => onCommit('no')} aria-label="今天不要">
+        <button className="act act-no" data-sfx="off" onClick={() => onCommit('no')} aria-label="今天不要">
           <IconNo />
           <span>不要</span>
         </button>
-        <button className="act act-knock" onClick={onKnock} aria-label="敲碗，就吃這個">
+        <button className="act act-knock" data-sfx="off" onClick={onKnock} aria-label="敲碗，就吃這個">
           <IconBowl />
           <span>敲碗</span>
         </button>
-        <button className="act act-yes" onClick={() => onCommit('yes')} aria-label="可以吃">
+        <button className="act act-yes" data-sfx="off" onClick={() => onCommit('yes')} aria-label="可以吃">
           <IconYes />
           <span>可以吃</span>
         </button>
       </div>
 
-      <button className="btn-text" onClick={onBack} disabled={idx === 0}>
+      <button className="btn-text" data-sfx="off" onClick={onBack} disabled={idx === 0}>
         返回上一張
       </button>
     </>

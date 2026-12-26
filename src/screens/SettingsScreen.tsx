@@ -134,6 +134,41 @@ export default function SettingsScreen({
         </ul>
       </Fold>
 
+      <Fold
+        title="聲音與震動"
+        note={
+          (settings.sound !== false ? '音效開' : '音效關') + '／' + (settings.haptics !== false ? '震動開' : '震動關')
+        }
+      >
+        <div className="chips">
+          <button
+            className={'chip' + (settings.sound !== false ? ' chip-on' : '')}
+            aria-pressed={settings.sound !== false}
+            onClick={() => onChange({ sound: settings.sound === false })}
+          >
+            {settings.sound !== false ? '音效：開著' : '音效：關著'}
+          </button>
+          <button
+            className={'chip' + (settings.haptics !== false ? ' chip-on' : '')}
+            aria-pressed={settings.haptics !== false}
+            onClick={() => onChange({ haptics: settings.haptics === false })}
+          >
+            {settings.haptics !== false ? '震動：開著' : '震動：關著'}
+          </button>
+        </div>
+        <ul className="plain note note-list">
+          <li>
+            <b>沒有音檔</b>：六種聲音都是按下去當場合成的，不會下載任何東西，離線也有聲音。
+          </li>
+          <li>
+            <b>震動只有 Android 有</b>：iPhone 的瀏覽器不支援，開著也不會震。
+          </li>
+          <li>
+            <b>跟著手機走</b>：手機轉靜音或關掉媒體音量時，這裡開著也不會出聲。
+          </li>
+        </ul>
+      </Fold>
+
       <p className="note">偏好學習搬到「口味」那一頁了，在報告下面。</p>
 
       <h2 className="sec">我的資料</h2>

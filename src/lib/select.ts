@@ -85,6 +85,10 @@ export type Settings = {
   rounds: number
   /** 「加到主畫面」的提示已經關掉了 */
   installHintDone: boolean
+  /** 音效（全部用 Web Audio 當場合成，沒有音檔） */
+  sound: boolean
+  /** 震動回饋（只有 Android 有效，iOS 一律忽略） */
+  haptics: boolean
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -101,6 +105,8 @@ export const DEFAULT_SETTINGS: Settings = {
   askedDislikes: false,
   rounds: 0,
   installHintDone: false,
+  sound: true,
+  haptics: true,
 }
 
 export const DECK_SIZE = 8
