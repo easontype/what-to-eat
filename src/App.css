@@ -910,25 +910,28 @@
 }
 
 /* ---- 敲碗動畫 ---- */
-/* 蓋在最上層的一次性動畫，0.56 秒後 App 會把它拿掉。不擋點擊。 */
+/* 自己佔一整頁：後面什麼都不留，碗才放得大、動作才看得清楚。
+   0.64 秒後 App 會換到配對頁。整頁不接點擊，免得動畫期間誤觸。 */
 .knockfx {
   position: fixed;
   inset: 0;
   z-index: 60;
   display: grid;
   place-items: center;
+  background: var(--bg);
   pointer-events: none;
 }
 .knockfx-stage {
   position: relative;
-  width: 160px;
-  height: 160px;
+  /* 跟著螢幕放大，但不超過 320px，矮螢幕橫放才不會爆出去 */
+  width: min(76vw, 46vh, 320px);
+  height: min(76vw, 46vh, 320px);
   display: grid;
   place-items: center;
 }
 .knockfx-bowl {
-  width: 128px;
-  height: 108px;
+  width: 100%;
+  height: auto;
   overflow: visible;
 }
 /* 碗被敲到的那一下：往下一縮，再彈回來 */
@@ -982,8 +985,8 @@
 /* 三圈漣漪依序散開 */
 .knockfx-ring {
   position: absolute;
-  width: 96px;
-  height: 96px;
+  width: 72%;
+  aspect-ratio: 1;
   border: 3.5px solid var(--line);
   border-radius: 50%;
   opacity: 0;
@@ -1011,8 +1014,8 @@
 }
 .knockfx-word {
   position: absolute;
-  top: -6px;
-  font-size: 26px;
+  top: -4%;
+  font-size: clamp(30px, 11vw, 56px);
   font-weight: 700;
   color: var(--line);
   animation: knock-word 0.56s ease-out both;

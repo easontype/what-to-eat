@@ -1,15 +1,23 @@
-// 敲碗動畫：筷子敲下去、碗震一下、三圈漣漪散開，約 0.56 秒。
-// 蓋在畫面最上層，不擋點擊（pointer-events: none）。
+// 敲碗動畫：自己佔一整頁，後面什麼都不留，動作才看得清楚。
+// 筷子敲下去、碗震一下、三圈漣漪散開，約 0.56 秒，之後 App 會換到配對頁。
 // `prefers-reduced-motion` 時 App 根本不會掛上這個元件，直接進配對。
 
 export default function KnockFx() {
   return (
-    <div className="knockfx" aria-hidden="true">
-      <div className="knockfx-stage">
+    <main className="knockfx" role="status" aria-label="敲碗中">
+      <div className="knockfx-stage" aria-hidden="true">
         <span className="knockfx-ring" />
         <span className="knockfx-ring knockfx-ring2" />
         <span className="knockfx-ring knockfx-ring3" />
-        <svg className="knockfx-bowl" viewBox="0 0 120 100" fill="none" stroke="#6b463f" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round">
+        <svg
+          className="knockfx-bowl"
+          viewBox="0 0 120 100"
+          fill="none"
+          stroke="var(--line)"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
           {/* 筷子 */}
           <g className="knockfx-sticks">
             <path d="M42 6 56 44" />
@@ -17,13 +25,13 @@ export default function KnockFx() {
           </g>
           {/* 碗 */}
           <g className="knockfx-shake">
-            <path d="M20 50C20 80 38 94 60 94S100 80 100 50Z" fill="#f8d98a" />
-            <ellipse cx="60" cy="50" rx="40" ry="12" fill="#ffeadb" />
+            <path d="M20 50C20 80 38 94 60 94S100 80 100 50Z" fill="var(--yellow)" />
+            <ellipse cx="60" cy="50" rx="40" ry="12" fill="var(--card)" />
             <path d="M48 94h24" strokeWidth="4.5" />
           </g>
         </svg>
         <span className="knockfx-word">叩！</span>
       </div>
-    </div>
+    </main>
   )
 }

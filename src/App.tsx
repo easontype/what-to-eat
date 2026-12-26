@@ -198,7 +198,7 @@ export default function App() {
   }
 
   /**
-   * 敲碗：先放動畫和音效，0.56 秒後才真的配對。
+   * 敲碗：先換到敲碗那一頁放動畫和音效，0.64 秒後才真的配對。
    * `knocking` 期間不接第二下（PRD 6.4：連點不得重複送出）。
    */
   const knock = () => {
@@ -214,7 +214,7 @@ export default function App() {
     setTimeout(() => {
       setKnocking(false)
       apply(knockRound(cur()))
-    }, 560)
+    }, 640)
   }
 
   const back = () => {
@@ -398,9 +398,11 @@ export default function App() {
     sfx('tap')
   }
 
+  // 敲碗自己佔一整頁：後面什麼都不留，動作才看得清楚（產品負責人回報）
+  if (knocking) return <KnockFx />
+
   const shell = (inner: ReactNode) => (
     <main className="wrap" onClickCapture={tapSound}>
-      {knocking && <KnockFx />}
       {inner}
       {toast && (
         <p className="toast" role="status">
