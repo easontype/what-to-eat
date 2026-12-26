@@ -146,8 +146,6 @@ export default function SettingsScreen({
         <p className="note">手機靜音時不會出聲。震動只有 Android 有，iPhone 的瀏覽器不支援。</p>
       </Fold>
 
-      <p className="note">偏好學習搬到「口味」那一頁了，在報告下面。</p>
-
       <h2 className="sec">我的資料</h2>
       <p className="note">
         全部只存在這個瀏覽器，不會上傳。清除瀏覽器資料就會消失，建議定期匯出備份。
