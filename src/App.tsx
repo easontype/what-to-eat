@@ -486,19 +486,27 @@ export default function App() {
 
   if (tab === 'records') return shell(<Records meals={data.meals} onToggleUndone={toggleUndone} onAgain={eatAgain} />)
 
-  if (tab === 'report') return shell(<Report meals={data.meals} onToast={setToast} onAgain={eatAgain} />)
+  if (tab === 'report')
+    return shell(
+      <Report
+        meals={data.meals}
+        swipes={data.swipe_history}
+        settings={data.settings}
+        onToast={setToast}
+        onAgain={eatAgain}
+        onChange={changeSettings}
+        onResetLearning={resetLearning}
+      />,
+    )
 
   if (tab === 'settings')
     return shell(
       <SettingsScreen
         settings={data.settings}
-        swipes={data.swipe_history}
-        meals={data.meals}
         pocket={data.pocket}
         degraded={isDegraded()}
         onDropShop={dropShop}
         onChange={changeSettings}
-        onResetLearning={resetLearning}
         onExport={exportData}
         onImport={importData}
         onWipe={wipeAll}

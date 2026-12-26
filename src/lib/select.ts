@@ -72,9 +72,9 @@ export type Settings = {
   noSeafood: boolean
   noSpicy: boolean
   vegetarian: boolean
-  /** 自訂排除的卡片 */
+  /** 手動關掉的卡片，一定不出現 */
   excluded: string[]
-  /** 吃素時仍然允許的卡片 */
+  /** 手動打開的卡片，蓋過吃素與不吃○○等自動篩選 */
   allowed: string[]
   learning: boolean
   /** 按下「重設學習」的時間（毫秒）。權重只計算這個時間之後的紀錄 */
@@ -104,17 +104,48 @@ export const WEIGHT_MAX = 3
 const LEARN_DAYS = 60
 const RECENT_MEAL_DAYS = 3
 
-/** 套用不吃設定。排除的食物不得出現在滑卡、決賽或救援。 */
+/**
+ * 套用不吃設定。排除的食物不得出現在滑卡、決賽或救援。
+ * 順序就是優先順序：
+ * 1. `excluded`：手動關掉的，一定不出現。
+ * 2. `allowed`：手動打開的，蓋過下面所有自動篩選（吃素、不吃牛…）。
+ * 3. 自動篩選。
+ */
 export function eligibleFoods(settings: Settings, foods: readonly Food[] = FOODS): Food[] {
   return foods.filter((f) => {
     if (settings.excluded.includes(f.id)) return false
-    if (settings.vegetarian && !f.vegetarian && !settings.allowed.includes(f.id)) return false
+    if (settings.allowed.includes(f.id)) return true
+    if (settings.vegetarian && !f.vegetarian) return false
     if (settings.noBeef && f.contains.includes('beef')) return false
     if (settings.noPork && f.contains.includes('pork')) return false
     if (settings.noSeafood && f.contains.includes('seafood')) return false
     if (settings.noSpicy && f.contains.includes('spicy')) return false
     return true
   })
+}
+
+/** 這張卡現在會不會出現 */
+export function isLive(settings: Settings, food: Food): boolean {
+  return eligibleFoods(settings, [food]).length > 0
+}
+
+/**
+ * 設定頁「品項」那一排按一下：亮的關掉、暗的打開。
+ * 回傳要改的設定，不直接改畫面。
+ */
+export function toggleFood(settings: Settings, id: string, foods: readonly Food[] = FOODS): Partial<Settings> {
+  const food = foods.find((f) => f.id === id)
+  if (!food) return {}
+  const off = (list: string[]) => list.filter((x) => x !== id)
+  const on = (list: string[]) => (list.includes(id) ? list : [...list, id])
+  if (isLive(settings, food)) {
+    // 要關掉：手動放行先拿掉，再明確擋起來
+    return { allowed: off(settings.allowed), excluded: on(settings.excluded) }
+  }
+  // 要打開：先解除手動擋掉；還是過不了自動篩選的話，再手動放行
+  const excluded = off(settings.excluded)
+  const passes = isLive({ ...settings, excluded, allowed: [] }, food)
+  return { excluded, allowed: passes ? settings.allowed : on(settings.allowed) }
 }
 
 /**

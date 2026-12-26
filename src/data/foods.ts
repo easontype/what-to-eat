@@ -1,4 +1,4 @@
-// P0 的 36 張食物交友卡。
+// 食物交友卡。M0–M2 共 36 張，M3 再補 13 張（素食、早餐，以及只有一張的類別）。
 // 自介最多 18 字；不寫年齡、性別、身材、外貌或性暗示，也不攻擊任何飲食或族群。
 // 「可能含有的類型」只用於不吃設定的篩選，不是過敏判定。
 
@@ -59,6 +59,19 @@ export const FOODS: Food[] = [
   { id: 'veggie', name: '素食自助餐', intro: '夾多少算多少，很公平。', tags: ['清爽', '自己決定'], mapQuery: '素食自助餐', meals: ['lunch', 'dinner'], contains: [], cuisine: '台式', sweet: false, vegetarian: true },
   { id: 'dessert', name: '甜點', intro: '不負責正餐，只負責快樂。', tags: ['甜', '沒有理由'], mapQuery: '甜點', meals: ['lunch', 'dinner', 'latenight'], contains: [], cuisine: '甜點', sweet: true },
   { id: 'convenience', name: '便利商店', intro: '永遠都在，永遠不挑你。', tags: ['隨時', '不用等'], mapQuery: '便利商店', meals: ['breakfast', 'lunch', 'dinner', 'latenight'], contains: ['pork'], cuisine: '其他', sweet: false },
+  { id: 'vegbento', name: '蔬食便當', intro: '不吃肉也能吃得很飽。', tags: ['清爽', '份量夠'], mapQuery: '蔬食便當', meals: ['lunch', 'dinner'], contains: [], cuisine: '台式', sweet: false, vegetarian: true },
+  { id: 'vegnoodle', name: '素麵線', intro: '細細軟軟，很好入口。', tags: ['溫和', '好入口'], mapQuery: '素麵線', meals: ['breakfast', 'lunch', 'dinner', 'latenight'], contains: [], cuisine: '台式', sweet: false, vegetarian: true },
+  { id: 'vegcurry', name: '蔬食咖哩', intro: '香料夠味，沒有肉也行。', tags: ['濃郁', '暖'], mapQuery: '蔬食咖哩', meals: ['lunch', 'dinner'], contains: [], cuisine: '日式', sweet: false, vegetarian: true },
+  { id: 'vegpotsticker', name: '素食鍋貼', intro: '底一樣要脆，不讓步。', tags: ['酥脆', '香'], mapQuery: '素食鍋貼', meals: ['lunch', 'dinner'], contains: [], cuisine: '中式', sweet: false, vegetarian: true },
+  { id: 'soymilk', name: '豆漿油條', intro: '一甜一鹹，早上的經典。', tags: ['早餐', '暖胃'], mapQuery: '豆漿油條', meals: ['breakfast'], contains: [], cuisine: '中式', sweet: false, vegetarian: true },
+  { id: 'douhua', name: '豆花', intro: '軟綿綿，配料自己挑。', tags: ['甜', '選擇多'], mapQuery: '豆花', meals: ['lunch', 'dinner', 'latenight'], contains: [], cuisine: '甜點', sweet: true, vegetarian: true },
+  { id: 'shavedice', name: '剉冰', intro: '熱的時候最想它。', tags: ['消暑', '甜'], mapQuery: '剉冰', meals: ['lunch', 'dinner', 'latenight'], contains: [], cuisine: '甜點', sweet: true, vegetarian: true },
+  { id: 'danbing', name: '蛋餅', intro: '捲起來，邊走邊吃。', tags: ['很快', '療癒'], mapQuery: '蛋餅', meals: ['breakfast'], contains: [], cuisine: '台式', sweet: false },
+  { id: 'tiebanmian', name: '鐵板麵', intro: '黑胡椒醬是靈魂。', tags: ['重口味', '份量感'], mapQuery: '鐵板麵', meals: ['breakfast', 'lunch'], contains: ['pork'], cuisine: '台式', sweet: false },
+  { id: 'turnipcake', name: '蘿蔔糕', intro: '煎到兩面金黃才算數。', tags: ['酥脆', '古早味'], mapQuery: '蘿蔔糕', meals: ['breakfast', 'lunch'], contains: ['pork'], cuisine: '港式', sweet: false },
+  { id: 'roastmeat', name: '燒臘飯', intro: '油亮亮，配飯剛剛好。', tags: ['下飯', '香'], mapQuery: '燒臘飯', meals: ['lunch', 'dinner'], contains: ['pork'], cuisine: '港式', sweet: false },
+  { id: 'wonton', name: '雲吞麵', intro: '湯清麵細，餡很實在。', tags: ['清爽', '暖胃'], mapQuery: '雲吞麵', meals: ['lunch', 'dinner', 'latenight'], contains: ['pork', 'seafood'], cuisine: '港式', sweet: false },
+  { id: 'buffet', name: '自助餐', intro: '夾多少算多少，很自由。', tags: ['選擇多', '自己決定'], mapQuery: '自助餐', meals: ['lunch', 'dinner'], contains: ['pork'], cuisine: '其他', sweet: false },
 ]
 
 export const FOOD_BY_ID: Record<string, Food> = Object.fromEntries(FOODS.map((f) => [f.id, f]))

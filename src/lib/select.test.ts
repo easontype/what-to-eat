@@ -10,6 +10,8 @@ import {
   pickFinalists,
   POCKET_FREE_LIMIT,
   addShop,
+  isLive,
+  toggleFood,
   lastShop,
   removeShop,
   type MealRecord,
@@ -140,9 +142,19 @@ describe('不吃設定', () => {
     expect(list.some((f) => f.contains.includes('seafood'))).toBe(false)
   })
 
-  it('素食只保留素食自助餐與手動允許的卡片', () => {
-    expect(eligibleFoods(S({ vegetarian: true })).map((f) => f.id)).toEqual(['veggie'])
-    expect(eligibleFoods(S({ vegetarian: true, allowed: ['salad'] })).map((f) => f.id).sort()).toEqual(['salad', 'veggie'])
+  it('素食只保留素食卡與手動允許的卡片', () => {
+    const veg = eligibleFoods(S({ vegetarian: true })).map((f) => f.id)
+    expect(veg.sort()).toEqual(
+      FOODS.filter((f) => f.vegetarian)
+        .map((f) => f.id)
+        .sort(),
+    )
+    expect(veg).toContain('veggie')
+    // 素食卡要夠多，吃素的人才有得滑（M2 A1 的待辦）
+    expect(veg.length).toBeGreaterThanOrEqual(6)
+    const withSalad = eligibleFoods(S({ vegetarian: true, allowed: ['salad'] })).map((f) => f.id)
+    expect(withSalad).toContain('salad')
+    expect(withSalad).toHaveLength(veg.length + 1)
   })
 
   it('自訂排除的卡片不會出現', () => {
@@ -205,8 +217,8 @@ describe('選牌（PRD 7.1）', () => {
     expect(buildDeck({ settings: S(), now: NOW, rnd }).cards).toHaveLength(8)
   })
 
-  it('可用卡剛好等於 36 張時仍然只發 8 張', () => {
-    expect(eligibleFoods(S())).toHaveLength(36)
+  it('沒有任何篩選時仍然只發 8 張', () => {
+    expect(eligibleFoods(S())).toHaveLength(FOODS.length)
     expect(buildDeck({ settings: S(), now: NOW, rnd }).cards).toHaveLength(8)
   })
 
@@ -305,10 +317,22 @@ describe('儲存與升級', () => {
 })
 
 describe('食物卡資料', () => {
-  it('剛好 36 張，id 不重複', () => {
-    expect(FOODS).toHaveLength(36)
-    expect(new Set(FOODS.map((f) => f.id)).size).toBe(36)
-    expect(new Set(FOODS.map((f) => f.name)).size).toBe(36)
+  it('id 和名稱都不重複，張數夠發一輪', () => {
+    expect(FOODS.length).toBeGreaterThanOrEqual(DECK_SIZE)
+    expect(new Set(FOODS.map((f) => f.id)).size).toBe(FOODS.length)
+    expect(new Set(FOODS.map((f) => f.name)).size).toBe(FOODS.length)
+  })
+
+  it('每一種料理類別至少 2 張', () => {
+    const n = new Map<string, number>()
+    for (const f of FOODS) n.set(f.cuisine, (n.get(f.cuisine) ?? 0) + 1)
+    for (const [cuisine, count] of n) expect(count, cuisine).toBeGreaterThanOrEqual(2)
+  })
+
+  it('每個餐期都有足夠的卡可以發', () => {
+    for (const meal of ['breakfast', 'lunch', 'dinner', 'latenight'] as const) {
+      expect(FOODS.filter((f) => f.meals.includes(meal)).length, meal).toBeGreaterThanOrEqual(DECK_SIZE)
+    }
   })
   it('自介最多 18 字，標籤剛好 2 個', () => {
     for (const f of FOODS) {
@@ -320,10 +344,10 @@ describe('食物卡資料', () => {
 })
 
 describe('食物圖', () => {
-  it('36 張卡都有對應的圖', async () => {
+  it('每張卡都有對應的圖，也沒有多餘的圖', async () => {
     const { FOOD_ART } = await import('../foods/FoodArt')
     for (const f of FOODS) expect(FOOD_ART[f.id], f.name).toBeTypeOf('function')
-    expect(Object.keys(FOOD_ART)).toHaveLength(36)
+    expect(Object.keys(FOOD_ART).sort()).toEqual(FOODS.map((f) => f.id).sort())
   })
 })
 
@@ -459,9 +483,9 @@ describe('提案連結（PRD 8.1）', () => {
     expect(parseRoute('#/dev/characters').kind).toBe('dev')
   })
 
-  it('白名單就是 36 張卡的代碼', () => {
+  it('白名單就是全部食物卡的代碼', () => {
     expect([...FOOD_CODES].sort()).toEqual(FOODS.map((f) => f.id).sort())
-    expect(FOOD_CODES).toHaveLength(36)
+    expect(FOOD_CODES).toHaveLength(FOODS.length)
   })
 
   it('連結只帶食物代碼，舊的 hash 和查詢字串都拿掉', () => {
@@ -589,5 +613,70 @@ describe('口味報告（PRD 7.4）', () => {
     expect(r.count).toBe(0)
     expect(r.top).toEqual([])
     expect(r.need).toBe(REPORT_MIN)
+  })
+})
+
+
+describe('品項清單（M3，設定頁合併成一排）', () => {
+  const foodOf = (id: string) => FOODS.find((f) => f.id === id)!
+
+  it('亮的點一下就變暗，再點一下又亮回來', () => {
+    let s = S()
+    expect(isLive(s, foodOf('ramen'))).toBe(true)
+    s = { ...s, ...toggleFood(s, 'ramen') }
+    expect(isLive(s, foodOf('ramen'))).toBe(false)
+    s = { ...s, ...toggleFood(s, 'ramen') }
+    expect(isLive(s, foodOf('ramen'))).toBe(true)
+  })
+
+  it('被「不吃牛」擋掉的也能手動點亮，再點一下又暗回去', () => {
+    let s = S({ noBeef: true })
+    expect(isLive(s, foodOf('beefnoodle'))).toBe(false)
+    s = { ...s, ...toggleFood(s, 'beefnoodle') }
+    expect(isLive(s, foodOf('beefnoodle'))).toBe(true)
+    // 其他牛肉卡不受影響，只有手動點的那一張變亮
+    expect(isLive(s, foodOf('steak'))).toBe(false)
+    s = { ...s, ...toggleFood(s, 'beefnoodle') }
+    expect(isLive(s, foodOf('beefnoodle'))).toBe(false)
+  })
+
+  it('吃素時手動點亮非素食卡，不會把其他非素食卡一起放進來', () => {
+    let s = S({ vegetarian: true })
+    const before = eligibleFoods(s).length
+    s = { ...s, ...toggleFood(s, 'salad') }
+    expect(eligibleFoods(s)).toHaveLength(before + 1)
+    expect(isLive(s, foodOf('salad'))).toBe(true)
+    expect(isLive(s, foodOf('ramen'))).toBe(false)
+  })
+
+  it('手動點亮之後再開「不吃○○」，那張卡仍然亮著（手動優先）', () => {
+    let s = S()
+    s = { ...s, ...toggleFood(s, 'ramen') } // 先關掉
+    s = { ...s, ...toggleFood(s, 'ramen') } // 再打開，這時只是把 excluded 拿掉
+    s = { ...s, noPork: true }
+    expect(isLive(s, foodOf('ramen'))).toBe(false)
+    s = { ...s, ...toggleFood(s, 'ramen') }
+    s = { ...s, noSpicy: true }
+    expect(isLive(s, foodOf('ramen'))).toBe(true)
+  })
+
+  it('手動關掉的優先於手動打開的', () => {
+    const s = S({ allowed: ['ramen'], excluded: ['ramen'] })
+    expect(isLive(s, foodOf('ramen'))).toBe(false)
+  })
+
+  it('每一張卡都能從暗切到亮、再切回暗', () => {
+    for (const f of FOODS) {
+      let s = S({ vegetarian: true, noBeef: true, noPork: true, noSeafood: true, noSpicy: true })
+      const start = isLive(s, f)
+      s = { ...s, ...toggleFood(s, f.id) }
+      expect(isLive(s, f), f.name).toBe(!start)
+      s = { ...s, ...toggleFood(s, f.id) }
+      expect(isLive(s, f), f.name).toBe(start)
+    }
+  })
+
+  it('不認得的代碼不會改到設定', () => {
+    expect(toggleFood(S(), 'nope')).toEqual({})
   })
 })
