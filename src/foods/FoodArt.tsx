@@ -1,4 +1,4 @@
-// 58 張食物圖：全部手繪 SVG，視角一致（正面略俯視），粗線 3.5、2–4 個主色。
+// 62 張食物圖：全部手繪 SVG，視角一致（正面略俯視），粗線 3.5、2–4 個主色。
 // 共用碗／盤／盒／袋／杯底座，只更換主料。不畫品牌、包裝或商標，不用照片。
 
 import type { ReactElement, ReactNode } from 'react'
@@ -1025,6 +1025,71 @@ export function Sausage() {
   )
 }
 
+export function ArmyStew() {
+  return (
+    <Art label="部隊鍋：一鍋紅湯，裡面有香腸、年糕和泡麵，兩側有鍋耳">
+      <Steam x={60} />
+      <path d="M16 58C16 86 34 100 60 100S104 86 104 58Z" fill={CREAM} />
+      <ellipse cx="60" cy="58" rx="44" ry="13" fill={RED} />
+      <path d="M12 62q-8 2-6 10M108 62q8 2 6 10" strokeWidth="3" />
+      <path d="M28 56q10-6 20 0-10 6-20 0Z" fill={DARK} />
+      <rect x="54" y="48" width="18" height="10" rx="3" fill={WHITE} />
+      <path d="M80 54q12 2 14 8-12 2-14-8Z" fill={YELLOW} />
+      <BowlFoot />
+    </Art>
+  )
+}
+
+export function Tteokbokki() {
+  return (
+    <Art label="辣炒年糕：盤子上堆著裹紅醬的長條年糕">
+      <Plate />
+      {[
+        [36, 54],
+        [56, 50],
+        [76, 56],
+        [46, 70],
+        [68, 72],
+      ].map(([x, y], i) => (
+        <rect key={i} x={x} y={y} width="24" height="11" rx="5" fill={RED} />
+      ))}
+      <path d="M86 46q12 4 12 12" strokeWidth="3" stroke={GREEN} />
+    </Art>
+  )
+}
+
+export function HainanChicken() {
+  return (
+    <Art label="海南雞飯：盤子上一半白飯、一半切片雞肉，旁邊三小碟沾醬">
+      <Plate />
+      <path d="M22 76q6-26 28-26t28 26Z" fill={CREAM} />
+      <g fill={WHITE}>
+        <rect x="26" y="56" width="22" height="9" rx="4" />
+        <rect x="32" y="68" width="22" height="9" rx="4" />
+      </g>
+      <path d="M56 58h26v18H56Z" fill={YELLOW} />
+      <path d="M62 58v18M70 58v18" strokeWidth="2.6" />
+      <g strokeWidth="2.6">
+        <circle cx="92" cy="58" r="7" fill={RED} />
+        <circle cx="98" cy="74" r="7" fill={GREEN} />
+      </g>
+    </Art>
+  )
+}
+
+export function PadKrapow() {
+  return (
+    <Art label="打拋豬飯：盤子上白飯配碎肉，上面一顆荷包蛋和九層塔">
+      <Plate />
+      <path d="M20 78q6-28 30-28t30 28Z" fill={CREAM} />
+      <path d="M30 64q12-10 26-8t24 10q-14 8-28 8t-22-10Z" fill={DARK} />
+      <ellipse cx="62" cy="56" rx="20" ry="12" fill={WHITE} />
+      <circle cx="62" cy="56" r="7" fill={YELLOW} />
+      <path d="M88 60q12-6 14 2-10 6-14-2Z" fill={GREEN} />
+    </Art>
+  )
+}
+
 export const FOOD_ART: Record<string, () => ReactElement> = {
   ramen: Ramen,
   beefnoodle: BeefNoodle,
@@ -1084,4 +1149,8 @@ export const FOOD_ART: Record<string, () => ReactElement> = {
   malatang: Malatang,
   instantnoodle: InstantNoodle,
   sausage: Sausage,
+  armystew: ArmyStew,
+  tteokbokki: Tteokbokki,
+  hainanchicken: HainanChicken,
+  padkrapow: PadKrapow,
 }

@@ -1,4 +1,4 @@
-// 食物交友卡。M0–M2 共 36 張，M3 補到 58 張（素食、早餐、宵夜，以及只有一張的類別）。
+// 食物交友卡。M0–M2 共 36 張，M3 補到 58 張，上線前補到 62 張（素食、早餐、宵夜，以及只有一張的類別）。
 // 自介最多 18 字；不寫年齡、性別、身材、外貌或性暗示，也不攻擊任何飲食或族群。
 // 「可能含有的類型」只用於不吃設定的篩選，不是過敏判定。
 
@@ -52,6 +52,10 @@ export const FOODS: Food[] = [
   { id: 'koreanchicken', name: '韓式炸雞', intros: ['甜辣交替，很難只吃一塊。', '醬料裹得很徹底。', '一口接一口停不下。'], tags: ['甜辣', '配氣泡'], mapQuery: '韓式炸雞', meals: ['dinner', 'latenight'], contains: ['spicy'], cuisine: '韓式', sweet: false },
   { id: 'thai', name: '泰式料理', intros: ['酸辣醒腦，吃完有精神。', '香料一層一層上來。', '冒汗了才算到位。'], tags: ['酸辣', '開胃'], mapQuery: '泰式料理', meals: ['lunch', 'dinner'], contains: ['seafood', 'spicy'], cuisine: '東南亞', sweet: false },
   { id: 'pho', name: '越南河粉', intros: ['湯很清，後勁卻很長。', '先喝一口湯再說。', '加九層塔是基本款。'], tags: ['清爽', '暖胃'], mapQuery: '越南河粉', meals: ['lunch', 'dinner'], contains: ['beef'], cuisine: '東南亞', sweet: false },
+  { id: 'armystew', name: '部隊鍋', intros: ['什麼都丟得進去。', '煮到後面才是精華。', '泡麵要最後再下。'], tags: ['熱呼呼', '夠辣'], mapQuery: '部隊鍋', meals: ['dinner', 'latenight'], contains: ['pork', 'spicy'], cuisine: '韓式', sweet: false },
+  { id: 'tteokbokki', name: '辣炒年糕', intros: ['黏黏甜甜，辣得剛好。', '越嚼越起勁。', '醬要裹滿才算數。'], tags: ['甜辣', '有嚼勁'], mapQuery: '辣炒年糕', meals: ['lunch', 'dinner', 'latenight'], contains: ['spicy'], cuisine: '韓式', sweet: false },
+  { id: 'hainanchicken', name: '海南雞飯', intros: ['看起來樸素，飯很講究。', '三種沾醬各有主張。', '雞皮滑嫩是重點。'], tags: ['清爽', '飯很香'], mapQuery: '海南雞飯', meals: ['lunch', 'dinner'], contains: [], cuisine: '東南亞', sweet: false },
+  { id: 'padkrapow', name: '打拋豬飯', intros: ['一盤就夠，配顆蛋更好。', '九層塔的香最明顯。', '辣得很直接。'], tags: ['下飯', '夠辣'], mapQuery: '打拋豬飯', meals: ['lunch', 'dinner', 'latenight'], contains: ['pork', 'spicy'], cuisine: '東南亞', sweet: false },
   { id: 'dimsum', name: '港式飲茶', intros: ['一籠一籠，點到忘記。', '一桌人才點得過癮。', '推車來了就是戰場。'], tags: ['好分享', '熱鬧'], mapQuery: '港式飲茶', meals: ['breakfast', 'lunch'], contains: ['pork', 'seafood'], cuisine: '港式', sweet: false },
   { id: 'rechao', name: '熱炒', intros: ['配一手啤酒剛剛好。', '菜上得快，話也多。', '熱熱鬧鬧才有味道。'], tags: ['熱鬧', '下酒'], mapQuery: '熱炒', meals: ['dinner', 'latenight'], contains: ['pork', 'seafood'], cuisine: '台式', sweet: false },
   { id: 'luwei', name: '滷味', intros: ['自己挑，挑到天荒地老。', '夾什麼完全看心情。', '要不要辣是大哉問。'], tags: ['選擇多', '熱呼呼'], mapQuery: '滷味', meals: ['dinner', 'latenight'], contains: ['pork'], cuisine: '台式', sweet: false },

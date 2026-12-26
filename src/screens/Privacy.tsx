@@ -6,7 +6,7 @@
 export const PRIVACY_UPDATED = '2026-12-26'
 
 /** 客服信箱。產品負責人提供之後填這裡（PRD 第 18 節） */
-export const CONTACT_EMAIL = ''
+export const CONTACT_EMAIL = 'chengailab1120@gmail.com'
 
 export default function Privacy({ onBack }: { onBack: () => void }) {
   return (
@@ -92,7 +92,7 @@ export default function Privacy({ onBack }: { onBack: () => void }) {
 
       <h2 className="sec">內容有變動的話</h2>
       <p className="note">
-        這份說明如果有修改，上面的「最後更新」日期會跟著改。因為沒有帳號也沒有信箱，無法主動通知，
+        這份說明如果有修改，上面的「最後更新」日期會跟著改。因為不會蒐集使用者的帳號或信箱，無法主動通知，
         重大變動會在程式內顯示。
       </p>
 
