@@ -1,0 +1,696 @@
+// 36 張食物圖：全部手繪 SVG，視角一致（正面略俯視），粗線 3.5、2–4 個主色。
+// 共用碗／盤／盒／袋／杯底座，只更換主料。不畫品牌、包裝或商標，不用照片。
+
+import type { ReactElement, ReactNode } from 'react'
+
+const L = '#6b463f' // 線條
+const CREAM = '#ffeadb'
+const YELLOW = '#f8d98a'
+const PINK = '#f6aaa6'
+const BLUE = '#b9d6ea'
+const DEEPBLUE = '#a9c5df'
+const BROWN = '#c98a80'
+const DARK = '#9a6a60' // 深一點的肉／滷色
+const RED = '#d9484f'
+const GREEN = '#9dbe7a'
+const WHITE = '#ffffff'
+
+const VB = '0 0 120 112'
+
+function Art({ children, label }: { children: ReactNode; label: string }) {
+  return (
+    <svg
+      viewBox={VB}
+      className="food-art"
+      role="img"
+      aria-label={label}
+      fill="none"
+      stroke={L}
+      strokeWidth="3.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </svg>
+  )
+}
+
+/* ---------- 共用底座 ---------- */
+
+function Bowl({ fill = DEEPBLUE, broth = YELLOW }: { fill?: string; broth?: string }) {
+  return (
+    <>
+      <path d="M18 60C18 88 36 102 60 102S102 88 102 60Z" fill={fill} />
+      <ellipse cx="60" cy="60" rx="42" ry="13" fill={broth} />
+    </>
+  )
+}
+
+const BowlFoot = () => <path d="M48 102h24" strokeWidth="4" />
+
+function Plate({ fill = BLUE, cy = 90 }: { fill?: string; cy?: number }) {
+  return <ellipse cx="60" cy={cy} rx="50" ry="13" fill={fill} />
+}
+
+function Steam({ x = 60 }: { x?: number }) {
+  return (
+    <g strokeWidth="3" opacity=".8">
+      <path d={`M${x - 16} 34c-6-7 6-11 0-18`} />
+      <path d={`M${x} 28c-6-7 6-11 0-18`} />
+      <path d={`M${x + 16} 34c-6-7 6-11 0-18`} />
+    </g>
+  )
+}
+
+/** 竹蒸籠 */
+function Steamer({ y = 54 }: { y?: number }) {
+  return (
+    <>
+      <ellipse cx="60" cy={y} rx="46" ry="12" fill={CREAM} />
+      <path d={`M14 ${y}v18c0 8 20 14 46 14s46-6 46-14V${y}`} fill={CREAM} />
+      <path d={`M14 ${y + 10}c0 8 20 14 46 14s46-6 46-14`} strokeWidth="2.6" />
+    </>
+  )
+}
+
+/* ---------- 麵飯類 ---------- */
+
+export function Ramen() {
+  return (
+    <Art label="拉麵：一碗熱湯麵，上面有半顆蛋、海苔和魚板">
+      <Steam />
+      <Bowl />
+      <g strokeWidth="3.2">
+        <path d="M26 57q8 7 16 0t16 0 16 0 16 0" />
+        <path d="M30 64q8 6 15 0t15 0 15 0" />
+      </g>
+      <path d="M26 44h17v20H26Z" fill={L} />
+      <path d="M57 56a14 14 0 0 1 28 0Z" fill={WHITE} />
+      <path d="M64 56a7 7 0 0 1 14 0Z" fill={YELLOW} />
+      <circle cx="94" cy="55" r="9" fill={WHITE} />
+      <path d="M94 49q5 3 0 6t0 6" stroke={PINK} strokeWidth="2.6" />
+      <BowlFoot />
+    </Art>
+  )
+}
+
+export function BeefNoodle() {
+  return (
+    <Art label="牛肉麵：一碗紅燒湯麵，上面有大塊牛肉和青蔥">
+      <Steam />
+      <Bowl fill={CREAM} broth={BROWN} />
+      <g strokeWidth="3.2">
+        <path d="M26 58q8 7 16 0t16 0 16 0 16 0" />
+      </g>
+      <path d="M28 46h22v18H28Z" fill={DARK} />
+      <path d="M54 48h20v16H54Z" fill={DARK} />
+      <g stroke={GREEN} strokeWidth="4">
+        <path d="M82 52h12M84 60h10" />
+      </g>
+      <BowlFoot />
+    </Art>
+  )
+}
+
+export function DryNoodle() {
+  return (
+    <Art label="乾麵：小碗裡的麵，上面一匙肉燥和蔥花">
+      <Bowl fill={CREAM} broth={YELLOW} />
+      <path d="M28 58q9 8 18 0t18 0 18 0" strokeWidth="3.2" />
+      <path d="M40 50q20-14 40 0q-8 10-20 10t-20-10Z" fill={DARK} />
+      <g stroke={GREEN} strokeWidth="3.4">
+        <path d="M46 44h8M66 42h8" />
+      </g>
+      <BowlFoot />
+    </Art>
+  )
+}
+
+export function Dumpling() {
+  return (
+    <Art label="水餃：盤子上三顆白色的餃子">
+      <Plate />
+      {[
+        [34, 74],
+        [60, 68],
+        [86, 74],
+      ].map(([x, y], i) => (
+        <g key={i}>
+          <path d={`M${x - 20} ${y + 10}q0-22 20-22t20 22Z`} fill={WHITE} />
+          <path d={`M${x - 14} ${y + 2}q6-7 7 0t7 0 7 0`} strokeWidth="2.4" />
+        </g>
+      ))}
+    </Art>
+  )
+}
+
+export function Potsticker() {
+  return (
+    <Art label="鍋貼：盤子上三個底部煎得金黃的鍋貼">
+      <Plate />
+      {[26, 48, 70].map((x, i) => (
+        <g key={i}>
+          <path d={`M${x} 56h26q8 0 8 12t-8 12H${x}q-8 0-8-12t8-12Z`} fill={CREAM} />
+          <path d={`M${x} 74h26q8 0 8 6H${x - 2}q-6 0-6-6Z`} fill={YELLOW} />
+          <path d={`M${x + 4} 62h18`} strokeWidth="2.4" />
+        </g>
+      ))}
+    </Art>
+  )
+}
+
+export function Xiaolongbao() {
+  return (
+    <Art label="小籠包：竹蒸籠裡三顆有褶子的小籠包">
+      <Steam x={60} />
+      <Steamer y={58} />
+      {[
+        [34, 52],
+        [60, 46],
+        [86, 52],
+      ].map(([x, y], i) => (
+        <g key={i}>
+          <path d={`M${x - 16} ${y + 14}q0-18 16-18t16 18Z`} fill={WHITE} />
+          <g strokeWidth="2.2">
+            <path d={`M${x} ${y - 4}v6M${x - 8} ${y + 2}l5 4M${x + 8} ${y + 2}l-5 4`} />
+          </g>
+        </g>
+      ))}
+    </Art>
+  )
+}
+
+export function Luroufan() {
+  return (
+    <Art label="滷肉飯：一碗白飯淋上滷肉，旁邊有一顆滷蛋">
+      <Bowl fill={BLUE} broth={WHITE} />
+      <path d="M30 56q14-16 30-16t30 16q-14 10-30 10t-30-10Z" fill={DARK} />
+      <ellipse cx="86" cy="52" rx="13" ry="11" fill={CREAM} />
+      <ellipse cx="86" cy="52" rx="5" ry="4" fill={YELLOW} stroke="none" />
+      <BowlFoot />
+    </Art>
+  )
+}
+
+export function Bento() {
+  return (
+    <Art label="便當：一個分格飯盒，有白飯、炸物、蔬菜和筷子">
+      <g stroke={BROWN} strokeWidth="4">
+        <path d="M20 26l78 6" />
+        <path d="M20 34l78 6" />
+      </g>
+      <path d="M14 50h92v44a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8Z" fill={CREAM} />
+      <path d="M60 50v52" />
+      <path d="M20 68q18-16 36 0v30H20Z" fill={WHITE} />
+      <circle cx="38" cy="78" r="5" fill={RED} stroke="none" />
+      <path d="M66 58h34v18H66Z" fill={YELLOW} />
+      <path d="M72 62l4 4M84 62l4 4" strokeWidth="2.4" />
+      <path d="M66 82h34v16H66Z" fill={GREEN} />
+      <path d="M74 86v8M84 86v8M93 86v8" strokeWidth="2.4" />
+    </Art>
+  )
+}
+
+export function Curry() {
+  return (
+    <Art label="咖哩飯：盤子一半白飯，一半咖哩醬">
+      <Plate cy={88} />
+      <path d="M12 76q0-30 48-30t48 30q0 12-48 12T12 76Z" fill={CREAM} />
+      <path d="M60 48q-30 0-42 22 12 10 42 10Z" fill={WHITE} />
+      <path d="M62 54q22 2 30 16" stroke={DARK} strokeWidth="3" />
+      <circle cx="78" cy="62" r="5" fill={BROWN} />
+      <circle cx="92" cy="72" r="4" fill={GREEN} />
+    </Art>
+  )
+}
+
+export function Donburi() {
+  return (
+    <Art label="丼飯：一碗白飯鋪著肉片和半熟蛋">
+      <Bowl fill={DEEPBLUE} broth={WHITE} />
+      <path d="M26 56q10-12 22-6t22-4 24 8q-14 12-34 12t-34-10Z" fill={DARK} />
+      <circle cx="60" cy="48" r="11" fill={CREAM} />
+      <circle cx="60" cy="48" r="5" fill={YELLOW} stroke="none" />
+      <g stroke={GREEN} strokeWidth="3.2">
+        <path d="M34 48h8M84 50h8" />
+      </g>
+      <BowlFoot />
+    </Art>
+  )
+}
+
+/* ---------- 日式 ---------- */
+
+export function Sushi() {
+  return (
+    <Art label="壽司：盤子上有一貫握壽司和一個海苔捲">
+      <Plate />
+      <path d="M10 86q-2-12 10-12h28q12 0 10 12Z" fill={CREAM} />
+      <path d="M8 74q2-16 20-16h14q18 0 20 16Z" fill={PINK} />
+      <g stroke={WHITE} strokeWidth="2.6">
+        <path d="M18 68h24M24 62h14" />
+      </g>
+      <circle cx="88" cy="72" r="19" fill={L} />
+      <circle cx="88" cy="72" r="13" fill={CREAM} stroke="none" />
+      <circle cx="88" cy="72" r="5" fill={PINK} stroke="none" />
+      <circle cx="88" cy="72" r="13" fill="none" />
+    </Art>
+  )
+}
+
+export function Sashimi() {
+  return (
+    <Art label="生魚片：盤子上三片鮭魚，旁邊一小坨芥末">
+      <Plate />
+      {[
+        [22, 78],
+        [46, 70],
+        [70, 62],
+      ].map(([x, y], i) => (
+        <g key={i}>
+          <path d={`M${x} ${y}h30q6 0 6 8t-6 8H${x}q-6 0-6-8t6-8Z`} fill={PINK} />
+          <g stroke={WHITE} strokeWidth="2.4">
+            <path d={`M${x + 5} ${y + 5}h20M${x + 5} ${y + 11}h20`} />
+          </g>
+        </g>
+      ))}
+      <path d="M100 84a8 7 0 0 1 16 0Z" fill={GREEN} />
+    </Art>
+  )
+}
+
+export function Hotpot() {
+  return (
+    <Art label="火鍋：一個有雙耳的湯鍋，裡面有香菇、豆腐和青菜">
+      <Steam />
+      <path d="M14 66q-12 0-12 8t12 8M106 66q12 0 12 8t-12 8" fill={DEEPBLUE} />
+      <path d="M12 58C12 92 32 104 60 104S108 92 108 58Z" fill={DEEPBLUE} />
+      <ellipse cx="60" cy="58" rx="48" ry="14" fill={PINK} />
+      <path d="M26 54a11 8 0 0 1 22 0Z" fill={BROWN} />
+      <path d="M54 48h18v12H54Z" fill={CREAM} />
+      <path d="M80 58q2-14 14-12 4 10-6 13Z" fill={GREEN} />
+      <path d="M48 104h24" strokeWidth="4" />
+    </Art>
+  )
+}
+
+export function Guoshao() {
+  return (
+    <Art label="鍋燒麵：一個單柄小鍋，裡面有麵和一顆蛋">
+      <Steam x={54} />
+      <path d="M100 68h16" strokeWidth="6" stroke={L} />
+      <path d="M16 56C16 86 32 98 56 98S96 86 96 56Z" fill={CREAM} />
+      <ellipse cx="56" cy="56" rx="40" ry="12" fill={YELLOW} />
+      <path d="M26 56q8 7 15 0t15 0 15 0 15 0" strokeWidth="3" />
+      <circle cx="58" cy="48" r="10" fill={WHITE} />
+      <circle cx="58" cy="48" r="4.5" fill={YELLOW} stroke="none" />
+    </Art>
+  )
+}
+
+export function Yakiniku() {
+  return (
+    <Art label="燒肉：烤網上兩片肉在烤">
+      <Steam x={58} />
+      <ellipse cx="60" cy="76" rx="48" ry="20" fill={DEEPBLUE} />
+      <g strokeWidth="2.6">
+        <path d="M18 70h84M20 82h80M44 58v36M76 58v36" />
+      </g>
+      <path d="M26 62h30v16H26Z" fill={DARK} />
+      <path d="M64 72h30v16H64Z" fill={BROWN} />
+      <path d="M30 68h22M68 78h22" stroke={L} strokeWidth="2.4" />
+    </Art>
+  )
+}
+
+export function Teppanyaki() {
+  return (
+    <Art label="鐵板燒：鐵板上有肉和蝦，旁邊一支鏟子">
+      <Steam x={50} />
+      <path d="M8 66h104v10a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8Z" fill={DEEPBLUE} />
+      <path d="M22 54h26v12H22Z" fill={DARK} />
+      <path d="M58 58q14-8 20 2-6 10-20 6Z" fill={PINK} />
+      <path d="M86 50v16M80 46h12" strokeWidth="4" />
+    </Art>
+  )
+}
+
+/* ---------- 炸物與西式 ---------- */
+
+export function SaltyCrispy() {
+  return (
+    <Art label="鹽酥雞：紙袋裝的炸雞塊，上面有一片九層塔">
+      <path d="M26 44h68l-6 54a8 8 0 0 1-8 7H40a8 8 0 0 1-8-7Z" fill={CREAM} />
+      <path d="M26 44l10-10h48l10 10" fill={CREAM} />
+      {[
+        [44, 36],
+        [62, 30],
+        [78, 38],
+      ].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="10" fill={YELLOW} />
+      ))}
+      <path d="M58 22q14-6 18 4-10 8-18-4Z" fill={GREEN} />
+      <path d="M38 60h44" strokeWidth="2.6" />
+    </Art>
+  )
+}
+
+export function FriedChicken() {
+  return (
+    <Art label="炸雞：盤子上一支炸雞腿和一塊雞塊">
+      <Plate />
+      {/* 雞腿 */}
+      <path d="M62 84l16 10" strokeWidth="9" stroke={CREAM} />
+      <path d="M62 84l16 10" strokeWidth="2.6" />
+      <circle cx="80" cy="96" r="7" fill={CREAM} />
+      <path d="M26 52q10-22 32-16t16 30-24 22-28-10 4-26Z" fill={YELLOW} />
+      <g strokeWidth="2.4">
+        <path d="M34 54l5 5M48 46l5 5M44 66l5 5M58 60l5 5" />
+      </g>
+      {/* 雞塊 */}
+      <path d="M86 56h24q6 0 6 8v10q0 8-8 8H88q-6 0-6-8v-10q0-8 4-8Z" fill={YELLOW} />
+      <path d="M92 64l4 4M102 64l4 4" strokeWidth="2.4" />
+    </Art>
+  )
+}
+
+export function Burger() {
+  return (
+    <Art label="漢堡：上層有芝麻的麵包，裡面夾了生菜、肉排和番茄">
+      <path d="M14 50C14 24 38 14 60 14s46 10 46 36Z" fill={YELLOW} />
+      <g stroke={L} strokeWidth="2.6">
+        <path d="M38 34h6M58 26h6M78 34h6" />
+      </g>
+      <path d="M12 50h96q-6 10-14 4t-16 6-16-6-16 6-16-6-12-4Z" fill={GREEN} />
+      <path d="M18 62h84v8H18Z" fill={PINK} />
+      <path d="M16 70h88v12H16Z" fill={BROWN} />
+      <path d="M16 82h88q0 14-12 14H28q-12 0-12-14Z" fill={YELLOW} />
+    </Art>
+  )
+}
+
+export function Pizza() {
+  return (
+    <Art label="披薩：一片三角形的披薩，上面有圓形配料">
+      <path d="M60 14l44 76q-20 10-44 10t-44-10Z" fill={YELLOW} />
+      <path d="M16 90q20 10 44 10t44-10" strokeWidth="4" stroke={BROWN} />
+      {[
+        [48, 56],
+        [72, 62],
+        [60, 80],
+        [40, 78],
+        [82, 82],
+      ].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="7" fill={RED} />
+      ))}
+    </Art>
+  )
+}
+
+export function Pasta() {
+  return (
+    <Art label="義大利麵：盤子上捲起來的麵，淋著紅醬">
+      <Plate cy={86} />
+      <path d="M12 72q0-26 48-26t48 26q0 12-48 12T12 72Z" fill={CREAM} />
+      <path d="M26 66q10-12 34-12t34 12q-10 10-34 10t-34-10Z" fill={YELLOW} />
+      <path d="M34 62q12-10 26-4t24 2" strokeWidth="3" />
+      <path d="M44 56q14-12 32 0" stroke={RED} strokeWidth="5" />
+      <path d="M86 48q10-4 12 4-8 6-12-4Z" fill={GREEN} />
+    </Art>
+  )
+}
+
+export function Steak() {
+  return (
+    <Art label="牛排：盤子上一塊有烤痕的牛排，旁邊一副刀叉">
+      <Plate cy={88} />
+      <path d="M18 56q10-18 32-14t34 2 16 20-18 22-34 4-30-8-0-26Z" fill={DARK} />
+      <g strokeWidth="2.8" stroke={L}>
+        <path d="M30 56l14 24M48 50l14 26M66 50l12 24" />
+      </g>
+      <path d="M104 46v40M110 46v40" strokeWidth="2.6" />
+    </Art>
+  )
+}
+
+export function Brunch() {
+  return (
+    <Art label="早午餐：盤子上有太陽蛋、吐司和培根">
+      <Plate cy={94} />
+      <path d="M10 76q0-28 50-28t50 28q0 12-50 12T10 76Z" fill={CREAM} />
+      {/* 太陽蛋 */}
+      <path d="M20 68q0-20 20-18t18 14-18 14-20-10Z" fill={WHITE} />
+      <circle cx="38" cy="64" r="7" fill={YELLOW} stroke="none" />
+      {/* 吐司 */}
+      <path d="M66 46h32v24H66Z" fill={YELLOW} />
+      <path d="M70 52h24M70 60h18" strokeWidth="2.4" stroke={BROWN} />
+      {/* 培根 */}
+      <path d="M22 80q10-8 20 0t20 0 20 0" strokeWidth="7" stroke={DARK} />
+      <path d="M22 80q10-8 20 0t20 0 20 0" strokeWidth="2.2" />
+    </Art>
+  )
+}
+
+export function Sandwich() {
+  return (
+    <Art label="三明治：切成三角形的吐司，中間夾蛋和生菜">
+      <path d="M16 90L60 24l44 66Z" fill={YELLOW} />
+      <path d="M30 70h60" stroke={GREEN} strokeWidth="7" />
+      <path d="M26 78h68" stroke={WHITE} strokeWidth="7" />
+      <path d="M26 78h68M30 70h60" strokeWidth="2.2" />
+      <path d="M16 90h88" strokeWidth="4" />
+    </Art>
+  )
+}
+
+export function Salad() {
+  return (
+    <Art label="沙拉：一碗生菜，上面有小番茄和小黃瓜">
+      <path d="M14 58h92c0 26-20 42-46 42S14 84 14 58Z" fill={WHITE} />
+      <path d="M22 58q10-16 26-8t24-10 26 18Z" fill={GREEN} />
+      <circle cx="40" cy="48" r="8" fill={RED} />
+      <circle cx="76" cy="46" r="8" fill={GREEN} />
+      <path d="M56 42h14v10H56Z" fill={YELLOW} />
+      <path d="M14 58h92" strokeWidth="3.5" />
+    </Art>
+  )
+}
+
+/* ---------- 韓式、東南亞、港式 ---------- */
+
+export function Bibimbap() {
+  return (
+    <Art label="韓式拌飯：石鍋裡分區排著配料，中間一顆蛋黃">
+      <path d="M14 56C14 86 34 100 60 100S106 86 106 56Z" fill={DARK} />
+      <ellipse cx="60" cy="56" rx="46" ry="14" fill={WHITE} />
+      <path d="M16 54q10-10 28-8l-2 10Z" fill={GREEN} />
+      <path d="M60 44q20 0 30 8l-28 4Z" fill={RED} />
+      <path d="M22 62q14 8 34 8l-4-10Z" fill={YELLOW} />
+      <path d="M68 62q16 0 26-6-6 12-28 12Z" fill={BROWN} />
+      <circle cx="60" cy="56" r="9" fill={YELLOW} />
+      <path d="M46 100h28" strokeWidth="4" />
+    </Art>
+  )
+}
+
+export function KoreanChicken() {
+  return (
+    <Art label="韓式炸雞：盤子上裹著紅色甜辣醬的雞塊">
+      <Plate />
+      {[
+        [34, 60],
+        [60, 52],
+        [86, 60],
+        [47, 74],
+        [73, 74],
+      ].map(([x, y], i) => (
+        <circle key={i} cx={x} cy={y} r="12" fill={RED} />
+      ))}
+      <g stroke={WHITE} strokeWidth="2.6">
+        <path d="M34 56h4M60 48h4M86 56h4M47 70h4M73 70h4" />
+      </g>
+    </Art>
+  )
+}
+
+export function Thai() {
+  return (
+    <Art label="泰式料理：一碗酸辣湯，有蝦子和辣椒">
+      <Steam />
+      <Bowl fill={CREAM} broth={RED} />
+      <path d="M34 54q14-10 22 2-8 10-22-2Z" fill={PINK} />
+      <path d="M58 60q16-8 24 2-10 8-24-2Z" fill={PINK} />
+      <path d="M80 48q12 2 14 10" stroke={RED} strokeWidth="5" />
+      <g stroke={GREEN} strokeWidth="3.2">
+        <path d="M30 64h8M68 48h8" />
+      </g>
+      <BowlFoot />
+    </Art>
+  )
+}
+
+export function Pho() {
+  return (
+    <Art label="越南河粉：一碗清湯河粉，有牛肉片和香菜">
+      <Steam />
+      <Bowl fill={WHITE} broth={YELLOW} />
+      <g strokeWidth="4" stroke={CREAM}>
+        <path d="M28 58h64M32 66h56" />
+      </g>
+      <g strokeWidth="2.4">
+        <path d="M28 58h64M32 66h56" />
+      </g>
+      <path d="M34 50h24v10H34Z" fill={PINK} />
+      <path d="M66 46q14-4 18 6-10 6-18-6Z" fill={GREEN} />
+      <BowlFoot />
+    </Art>
+  )
+}
+
+export function DimSum() {
+  return (
+    <Art label="港式飲茶：兩層疊起來的竹蒸籠，旁邊一杯茶">
+      <Steam x={48} />
+      {/* 下層蒸籠 */}
+      <path d="M12 76h74v12c0 7-17 11-37 11s-37-4-37-11Z" fill={CREAM} />
+      <ellipse cx="49" cy="76" rx="37" ry="10" fill={CREAM} />
+      {/* 上層蒸籠 */}
+      <path d="M12 54h74v12c0 7-17 11-37 11s-37-4-37-11Z" fill={CREAM} />
+      <ellipse cx="49" cy="54" rx="37" ry="10" fill={CREAM} />
+      {/* 露出來的一顆包子 */}
+      <path d="M36 54a13 11 0 0 1 26 0Z" fill={WHITE} />
+      {/* 茶杯 */}
+      <path d="M92 74h20v12a8 8 0 0 1-8 8h-4a8 8 0 0 1-8-8Z" fill={BLUE} />
+      <path d="M112 78q7 0 7 5t-7 5" />
+    </Art>
+  )
+}
+
+/* ---------- 台式小吃 ---------- */
+
+export function Rechao() {
+  return (
+    <Art label="熱炒：一只炒鍋，裡面是正在翻炒的料">
+      <Steam x={52} />
+      <path d="M92 62l24-8" strokeWidth="6" />
+      <path d="M8 58h84c0 24-18 38-42 38S8 82 8 58Z" fill={DEEPBLUE} />
+      <ellipse cx="50" cy="58" rx="42" ry="12" fill={BROWN} />
+      <path d="M22 54q10-10 20 0t20 0" stroke={GREEN} strokeWidth="5" />
+      <circle cx="68" cy="56" r="7" fill={RED} />
+      <circle cx="34" cy="60" r="6" fill={YELLOW} />
+    </Art>
+  )
+}
+
+export function Luwei() {
+  return (
+    <Art label="滷味：盤子上有滷蛋、海帶和幾串滷味">
+      <Plate />
+      <ellipse cx="32" cy="70" rx="15" ry="13" fill={CREAM} />
+      <path d="M52 62h34v16H52Z" fill={DARK} />
+      <path d="M58 68h22" stroke={CREAM} strokeWidth="2.4" />
+      <path d="M92 40v36" strokeWidth="3" />
+      <circle cx="92" cy="52" r="8" fill={BROWN} />
+      <circle cx="92" cy="70" r="8" fill={BROWN} />
+    </Art>
+  )
+}
+
+export function Congee() {
+  return (
+    <Art label="鹹粥：一碗白粥，撒上蔥花，旁邊一根油條">
+      <Steam x={54} />
+      <Bowl fill={BLUE} broth={WHITE} />
+      <path d="M30 58q10 6 20 0t20 0 20 0" stroke={CREAM} strokeWidth="3" />
+      <g stroke={GREEN} strokeWidth="3.4">
+        <path d="M40 54h8M56 60h8M74 54h8" />
+      </g>
+      <path d="M96 30v34" strokeWidth="9" stroke={YELLOW} />
+      <path d="M96 30v34" strokeWidth="2.6" />
+      <BowlFoot />
+    </Art>
+  )
+}
+
+export function Veggie() {
+  return (
+    <Art label="素食自助餐：一個三格餐盤，裝著白飯和兩樣青菜">
+      <path d="M10 46h100v44a10 10 0 0 1-10 10H20a10 10 0 0 1-10-10Z" fill={CREAM} />
+      <path d="M60 46v54M60 72h50" />
+      <path d="M18 70q20-16 34 0v26H18Z" fill={WHITE} />
+      <path d="M66 52h38v16H66Z" fill={GREEN} />
+      <path d="M74 56v8M86 56v8M96 56v8" strokeWidth="2.4" />
+      <path d="M66 78h38v18H66Z" fill={YELLOW} />
+      <circle cx="78" cy="87" r="4" fill={GREEN} stroke="none" />
+      <circle cx="92" cy="87" r="4" fill={GREEN} stroke="none" />
+    </Art>
+  )
+}
+
+export function Dessert() {
+  return (
+    <Art label="甜點：盤子上的布丁，淋著焦糖，上面有一顆櫻桃">
+      <Plate cy={92} />
+      <path d="M26 42h68l-10 48a6 6 0 0 1-6 5H42a6 6 0 0 1-6-5Z" fill={YELLOW} />
+      <path d="M26 42h68q-4 12-34 12T26 42Z" fill={BROWN} />
+      <circle cx="60" cy="30" r="9" fill={RED} />
+      <path d="M62 22q4-10 12-10" strokeWidth="3" />
+      <g stroke={WHITE} strokeWidth="3">
+        <path d="M44 66h4M70 72h4M54 80h4" />
+      </g>
+    </Art>
+  )
+}
+
+export function Convenience() {
+  return (
+    <Art label="便利商店：一個三角御飯糰和一杯飲料">
+      {/* 御飯糰 */}
+      <path d="M40 32l26 52H14Z" fill={WHITE} />
+      <path d="M23 70h34l9 14H14Z" fill={L} />
+      {/* 飲料杯 */}
+      <path d="M76 44h32l-5 44a8 8 0 0 1-8 7h-6a8 8 0 0 1-8-7Z" fill={BLUE} />
+      <path d="M74 44h36" strokeWidth="4" />
+      <path d="M98 42V20" strokeWidth="3.5" />
+    </Art>
+  )
+}
+
+export const FOOD_ART: Record<string, () => ReactElement> = {
+  ramen: Ramen,
+  beefnoodle: BeefNoodle,
+  drynoodle: DryNoodle,
+  dumpling: Dumpling,
+  potsticker: Potsticker,
+  xiaolongbao: Xiaolongbao,
+  luroufan: Luroufan,
+  bento: Bento,
+  curry: Curry,
+  donburi: Donburi,
+  sushi: Sushi,
+  sashimi: Sashimi,
+  hotpot: Hotpot,
+  guoshao: Guoshao,
+  yakiniku: Yakiniku,
+  teppanyaki: Teppanyaki,
+  saltycrispy: SaltyCrispy,
+  friedchicken: FriedChicken,
+  burger: Burger,
+  pizza: Pizza,
+  pasta: Pasta,
+  steak: Steak,
+  brunch: Brunch,
+  sandwich: Sandwich,
+  salad: Salad,
+  bibimbap: Bibimbap,
+  koreanchicken: KoreanChicken,
+  thai: Thai,
+  pho: Pho,
+  dimsum: DimSum,
+  rechao: Rechao,
+  luwei: Luwei,
+  congee: Congee,
+  veggie: Veggie,
+  dessert: Dessert,
+  convenience: Convenience,
+}

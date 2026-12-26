@@ -1,0 +1,66 @@
+# 今天吃什麼（工作名稱）
+
+幫今晚的肚子配對。一個人打開就滑食物交友卡，右滑可以吃、左滑今天不要、敲碗立刻決定。
+規格來源：`docs/PRD-今天吃什麼.md`（從 Downloads 複製過來的版本 1.2）。
+
+## 指令
+
+```bash
+npm install        # 第一次
+npm run dev        # 開發，http://localhost:5173
+npm run dev -- --host   # 同一個 Wi-Fi 的手機也能開
+npm run build      # 打包到 dist/
+npm run preview    # 預覽打包後的結果
+npx tsc -b         # 只做型別檢查
+npx vitest run     # 跑測試（選牌、權重、日期、儲存）
+node scripts/make-single-file.mjs   # 打包成 single.html（可離線、可傳手機）
+node scripts/make-artifact.mjs      # 打包成 artifact.html（發佈成私人連結）
+```
+
+## 規則
+
+- 繁體中文、白話溝通。技術問題自己決定；只有牽涉花費、帳號、隱私或產品方向才問產品負責人。
+- 依 PRD 第 14 節的里程碑開發，**每個里程碑結束都要停下來**，提供可操作畫面、測試結果和他要親手試的步驟。
+- 不得代替產品負責人註冊帳號、輸入密碼、付款、同意條款或送審。
+- 密鑰只放環境變數，不寫進程式、不提交、不顯示在對話中。
+- 測試沒通過就直說，不可宣稱完成。
+- 需求衝突時的優先順序：隱私與資料正確 > 流程能走完 > 可愛程度 > 其他功能。
+- 自己做的決定寫進 `DECISIONS.md`。
+
+## 下一步
+
+**接手請先讀 `TODO-M2.md`**：M1 真機測試回報的三個待修問題，以及 M2 的範圍。
+變現方向與 PRD 第 13 節不同，以 `DECISIONS.md` 為準。
+
+## 目前進度
+
+- **M0 完成**：角色元件（黏黏、呆呆，7 種表情）、6 張食物卡、左右滑、敲碗、返回、決賽、救援、配對畫面。
+- **M1 完成**：36 張卡與 36 張圖、不吃設定、偏好學習（PRD 7.2）、選牌規則（7.1）、決賽與換一個（7.3）、紀錄、地圖、IndexedDB、匯出匯入、底部導覽。32 項測試。
+- M1 真機測試完成，回報 3 個待修問題（素食選項不直觀、重設學習沒反應、重設要加確認），見 `TODO-M2.md`。
+- **M2 A 段完成**：素食改「只吃素」獨立區塊、重設學習改用 `learningResetAt` 時間戳、重設加兩段式確認。37 項測試。
+- **M2 B1 完成**：口袋名單。店名使用者自己打，存在本機 `pocket`，免費版 5 家，滿了不擠掉舊的。48 項測試。
+- M2 B 剩下：預留廣告位、結果圖、提案連結、口味報告、PWA、隱私說明。
+- 公開網址暫緩（產品負責人決定）。網頁廣告要 AdSense、需本人申請且先有公開網址，所以廣告位只預留空間不接。
+
+## 檔案地圖
+
+| 路徑 | 內容 |
+|---|---|
+| `src/characters/Characters.tsx` | 黏黏、呆呆。形狀沿用 `character-reference.html`，原點在兩腳中央地面，基準高度 140 單位 |
+| `src/characters/characters.css` | 呼吸 2.6s、眨眼 4s、跳躍 0.55s；尊重 `prefers-reduced-motion` |
+| `src/foods/FoodArt.tsx` | 36 張食物 SVG，共用碗／盤／盒／袋／杯底座 |
+| `src/data/foods.ts` | 食物卡資料（名稱、自介、標籤、地圖搜尋詞） |
+| `src/App.tsx` | 畫面切換、一輪的狀態機、各種動作 |
+| `src/components/Cards.tsx` | 卡片、滑卡手勢、飛出動畫、圖示 |
+| `src/lib/select.ts` | 選牌（7.1）、個人權重（7.2）、決賽（7.3）。不碰畫面也不碰儲存，方便測試 |
+| `src/lib/storage.ts` | IndexedDB、資料升級、匯出匯入 |
+| `src/lib/date.ts` | 台灣時間的日期與餐期 |
+| `src/lib/maps.ts` | Google Maps URLs |
+| `src/lib/select.test.ts` | 全部的測試 |
+| `src/screens/Records.tsx`、`SettingsScreen.tsx` | 紀錄頁、設定頁 |
+| `src/screens/DevCharacters.tsx` | `#/dev/characters` 對照頁，正式版不公開 |
+| `public/dev-frame.html` | `/dev-frame.html`，用 360 / 390 兩個框檢查手機寬度，正式版要移除 |
+
+## 不要做
+
+登入、資料庫、兩人同步、PRD 附錄 A、付費 API、餐廳資料。

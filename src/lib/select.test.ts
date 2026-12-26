@@ -1,0 +1,423 @@
+import { describe, expect, it } from 'vitest'
+import { FOODS, type Food } from '../data/foods'
+import {
+  DECK_SIZE,
+  DEFAULT_SETTINGS,
+  buildDeck,
+  eligibleFoods,
+  foodWeight,
+  weightTable,
+  pickFinalists,
+  POCKET_FREE_LIMIT,
+  addShop,
+  lastShop,
+  removeShop,
+  type MealRecord,
+  type PocketShop,
+  type Settings,
+  type SwipeRecord,
+} from './select'
+import { currentMeal, daysBetween, twDate, twMonth, withinDays } from './date'
+import { migrate, parseImport, prune, SCHEMA_VERSION } from './storage'
+
+const NOW = Date.parse('2026-12-25T06:00:00Z') // 台灣時間 2026-12-25 14:00（午餐）
+const S = (over: Partial<Settings> = {}): Settings => ({ ...DEFAULT_SETTINGS, ...over })
+
+/** 固定亂數，測試才能重現 */
+function seeded(seed: number) {
+  let s = seed >>> 0
+  return () => {
+    s = (s * 1664525 + 1013904223) >>> 0
+    return s / 4294967296
+  }
+}
+
+const dayBefore = (n: number) => twDate(NOW - n * 86400000)
+
+describe('日期（台灣時間）', () => {
+  it('台灣午夜前後算不同天', () => {
+    expect(twDate(Date.parse('2026-12-25T15:59:00Z'))).toBe('2026-12-25') // 台灣 23:59
+    expect(twDate(Date.parse('2026-12-25T16:00:00Z'))).toBe('2026-12-26') // 台灣 00:00
+  })
+  it('跨月、跨年', () => {
+    expect(twMonth(Date.parse('2026-12-31T16:00:00Z'))).toBe('2027-01')
+    expect(daysBetween('2026-12-31', '2027-01-01')).toBe(1)
+    expect(daysBetween('2026-02-28', '2026-03-01')).toBe(1)
+  })
+  it('過去 3 天包含今天、昨天、前天', () => {
+    expect(withinDays(dayBefore(0), 3, NOW)).toBe(true)
+    expect(withinDays(dayBefore(2), 3, NOW)).toBe(true)
+    expect(withinDays(dayBefore(3), 3, NOW)).toBe(false)
+  })
+  it('餐期', () => {
+    expect(currentMeal(Date.parse('2026-12-25T00:00:00Z'))).toBe('breakfast') // 台灣 08:00
+    expect(currentMeal(Date.parse('2026-12-25T04:00:00Z'))).toBe('lunch') // 12:00
+    expect(currentMeal(Date.parse('2026-12-25T10:00:00Z'))).toBe('dinner') // 18:00
+    expect(currentMeal(Date.parse('2026-12-25T15:00:00Z'))).toBe('latenight') // 23:00
+  })
+})
+
+describe('個人權重（PRD 7.2）', () => {
+  it('PRD 的測試範例必須是 1.8', () => {
+    const swipes: SwipeRecord[] = [
+      ...[1, 2, 3, 4].map((d) => ({ food: 'ramen', dir: 'yes' as const, date: dayBefore(d) })),
+      ...[5, 6].map((d) => ({ food: 'ramen', dir: 'no' as const, date: dayBefore(d) })),
+    ]
+    const meals: MealRecord[] = [{ food: 'ramen', at: NOW - 86400000, date: dayBefore(1) }]
+    expect(foodWeight('ramen', swipes, meals, NOW)).toBeCloseTo(1.8, 10)
+  })
+
+  it('沒有紀錄時是 1', () => {
+    expect(foodWeight('ramen', [], [], NOW)).toBe(1)
+  })
+
+  it('同一天重複右滑只算一次', () => {
+    const same: SwipeRecord[] = Array.from({ length: 9 }, () => ({ food: 'ramen', dir: 'yes' as const, date: dayBefore(1) }))
+    expect(foodWeight('ramen', same, [], NOW)).toBeCloseTo(1.15, 10)
+  })
+
+  it('敲碗後反悔（undone）不算接受', () => {
+    const meals: MealRecord[] = [{ food: 'ramen', at: NOW, date: dayBefore(0), undone: true }]
+    expect(foodWeight('ramen', [], meals, NOW)).toBe(1)
+  })
+
+  it('超過 60 天的紀錄不算', () => {
+    const old: SwipeRecord[] = [{ food: 'ramen', dir: 'yes', date: dayBefore(61) }]
+    expect(foodWeight('ramen', old, [], NOW)).toBe(1)
+  })
+
+  it('極端紀錄仍在 0.25–3 之間，且不會變成 0', () => {
+    const manyYes: SwipeRecord[] = Array.from({ length: 60 }, (_, i) => ({ food: 'ramen', dir: 'yes' as const, date: dayBefore(i) }))
+    const manyNo: SwipeRecord[] = Array.from({ length: 60 }, (_, i) => ({ food: 'ramen', dir: 'no' as const, date: dayBefore(i) }))
+    const manyAccept: MealRecord[] = Array.from({ length: 60 }, (_, i) => ({ food: 'ramen', at: NOW - i * 86400000, date: dayBefore(i) }))
+    expect(foodWeight('ramen', manyYes, manyAccept, NOW)).toBe(3)
+    const low = foodWeight('ramen', manyNo, [], NOW)
+    expect(low).toBe(0.25)
+    expect(low).toBeGreaterThan(0)
+  })
+})
+
+describe('重設學習（A2）', () => {
+  const meals: MealRecord[] = [
+    { food: 'ramen', at: NOW - 2 * 86400000, date: dayBefore(2) },
+    { food: 'ramen', at: NOW - 1 * 86400000, date: dayBefore(1) },
+  ]
+
+  it('沒重設過時，用餐紀錄照常灌權重', () => {
+    expect(foodWeight('ramen', [], meals, NOW)).toBeCloseTo(2, 10)
+  })
+
+  it('重設之後，更早的用餐紀錄不再計入，權重回到 1', () => {
+    expect(foodWeight('ramen', [], meals, NOW, NOW)).toBe(1)
+  })
+
+  it('重設之後新增的用餐紀錄照常計算', () => {
+    const reset = NOW - 86400000 - 1
+    expect(foodWeight('ramen', [], meals, NOW, reset)).toBeCloseTo(1.5, 10)
+  })
+
+  it('重設不會刪掉用餐紀錄本身', () => {
+    const before = meals.length
+    foodWeight('ramen', [], meals, NOW, NOW)
+    expect(meals).toHaveLength(before)
+  })
+
+  it('設定頁的兩個清單在重設後都會變空', () => {
+    const settings = S({ learningResetAt: NOW })
+    const table = weightTable(settings, [], meals, NOW)
+    expect(table.filter((t) => t.weight > 1)).toHaveLength(0)
+    expect(table.filter((t) => t.weight < 1)).toHaveLength(0)
+  })
+})
+
+describe('不吃設定', () => {
+  it('排除的類型不會出現', () => {
+    const s = S({ noBeef: true, noSeafood: true })
+    const list = eligibleFoods(s)
+    expect(list.some((f) => f.contains.includes('beef'))).toBe(false)
+    expect(list.some((f) => f.contains.includes('seafood'))).toBe(false)
+  })
+
+  it('素食只保留素食自助餐與手動允許的卡片', () => {
+    expect(eligibleFoods(S({ vegetarian: true })).map((f) => f.id)).toEqual(['veggie'])
+    expect(eligibleFoods(S({ vegetarian: true, allowed: ['salad'] })).map((f) => f.id).sort()).toEqual(['salad', 'veggie'])
+  })
+
+  it('自訂排除的卡片不會出現', () => {
+    expect(eligibleFoods(S({ excluded: ['ramen'] })).some((f) => f.id === 'ramen')).toBe(false)
+  })
+
+  it('排除的食物在 10000 輪隨機測試中都不出現（滑卡、決賽、救援）', () => {
+    const s = S({ noBeef: true, noPork: true, excluded: ['dessert'] })
+    const rnd = seeded(7)
+    const banned = new Set(
+      FOODS.filter((f) => f.contains.includes('beef') || f.contains.includes('pork') || f.id === 'dessert').map((f) => f.id),
+    )
+    for (let i = 0; i < 10000; i++) {
+      const { cards } = buildDeck({ settings: s, now: NOW + i * 1000, rnd })
+      for (const c of cards) expect(banned.has(c.id)).toBe(false)
+      const finals = pickFinalists(cards, [], [], NOW, rnd)
+      for (const c of finals) expect(banned.has(c.id)).toBe(false)
+    }
+  })
+})
+
+describe('選牌（PRD 7.1）', () => {
+  const rnd = seeded(42)
+
+  it('卡片足夠時恰好 8 張、沒有重複、恰有 2 張探索卡', () => {
+    for (let i = 0; i < 500; i++) {
+      const { cards, explore } = buildDeck({ settings: S(), now: NOW, rnd })
+      expect(cards).toHaveLength(DECK_SIZE)
+      expect(new Set(cards.map((c) => c.id)).size).toBe(DECK_SIZE)
+      expect(explore).toHaveLength(2)
+      expect(new Set(explore).size).toBe(2)
+      for (const id of explore) expect(cards.some((c) => c.id === id)).toBe(true)
+    }
+  })
+
+  it('盡量涵蓋至少 4 種料理類別', () => {
+    for (let i = 0; i < 200; i++) {
+      const { cards } = buildDeck({ settings: S(), now: NOW, rnd })
+      expect(new Set(cards.map((c) => c.cuisine)).size).toBeGreaterThanOrEqual(4)
+    }
+  })
+
+  it('過去 3 天接受過的不會出現（可用卡還夠的時候）', () => {
+    const meals: MealRecord[] = [
+      { food: 'ramen', at: NOW - 86400000, date: dayBefore(1) },
+      { food: 'burger', at: NOW, date: dayBefore(0) },
+    ]
+    for (let i = 0; i < 300; i++) {
+      const { cards } = buildDeck({ settings: S(), meals, now: NOW, rnd })
+      expect(cards.some((c) => c.id === 'ramen' || c.id === 'burger')).toBe(false)
+    }
+  })
+
+  it('可用卡不足 8 張時，有幾張就給幾張', () => {
+    const only = (ids: string[]) => S({ excluded: FOODS.filter((f) => !ids.includes(f.id)).map((f) => f.id) })
+    expect(buildDeck({ settings: only([]), now: NOW, rnd }).cards).toHaveLength(0)
+    expect(buildDeck({ settings: only(['ramen']), now: NOW, rnd }).cards).toHaveLength(1)
+    expect(buildDeck({ settings: only(FOODS.slice(0, 7).map((f) => f.id)), now: NOW, rnd }).cards).toHaveLength(7)
+    expect(buildDeck({ settings: only(FOODS.slice(0, 8).map((f) => f.id)), now: NOW, rnd }).cards).toHaveLength(8)
+    expect(buildDeck({ settings: S(), now: NOW, rnd }).cards).toHaveLength(8)
+  })
+
+  it('可用卡剛好等於 36 張時仍然只發 8 張', () => {
+    expect(eligibleFoods(S())).toHaveLength(36)
+    expect(buildDeck({ settings: S(), now: NOW, rnd }).cards).toHaveLength(8)
+  })
+
+  it('全部都在 3 天內吃過時，補回最久沒吃的', () => {
+    const meals: MealRecord[] = FOODS.map((f, i) => ({ food: f.id, at: NOW - i * 1000, date: dayBefore(1) }))
+    const { cards } = buildDeck({ settings: S(), meals, now: NOW, rnd })
+    expect(cards).toHaveLength(8)
+    // at 最小（最久沒吃）的 8 張
+    const oldest = new Set(FOODS.slice(-8).map((f) => f.id))
+    for (const c of cards) expect(oldest.has(c.id)).toBe(true)
+  })
+
+  it('關掉學習後權重一律視為 1', () => {
+    const swipes: SwipeRecord[] = Array.from({ length: 20 }, (_, i) => ({ food: 'ramen', dir: 'yes' as const, date: dayBefore(i) }))
+    let withRamen = 0
+    const r = seeded(5)
+    for (let i = 0; i < 400; i++) {
+      const { cards } = buildDeck({ settings: S({ learning: false }), swipes, now: NOW, rnd: r })
+      if (cards.some((c) => c.id === 'ramen')) withRamen++
+    }
+    expect(withRamen).toBeLessThan(400)
+  })
+})
+
+describe('決賽', () => {
+  const rnd = seeded(3)
+  const pick = (n: number): Food[] => FOODS.slice(0, n)
+
+  it('3 種以內全部進決賽', () => {
+    expect(pickFinalists(pick(1), [], [], NOW, rnd)).toHaveLength(1)
+    expect(pickFinalists(pick(2), [], [], NOW, rnd)).toHaveLength(2)
+    expect(pickFinalists(pick(3), [], [], NOW, rnd)).toHaveLength(3)
+  })
+
+  it('超過 3 種時抽 3 種，不重複', () => {
+    for (let i = 0; i < 200; i++) {
+      const f = pickFinalists(pick(8), [], [], NOW, rnd)
+      expect(f).toHaveLength(3)
+      expect(new Set(f.map((x) => x.id)).size).toBe(3)
+    }
+  })
+})
+
+describe('儲存與升級', () => {
+  it('舊資料（沒有版本號）升級後不會掉紀錄', () => {
+    const old = {
+      settings: { noBeef: true },
+      swipe_history: [{ food: 'ramen', dir: 'yes' as const, date: '2026-12-01' }],
+      meals: [{ food: 'ramen', at: Date.parse('2026-12-01T05:00:00Z'), date: '2026-12-01' }],
+    }
+    const up = migrate(old)
+    expect(up.schema_version).toBe(SCHEMA_VERSION)
+    expect(up.settings.noBeef).toBe(true)
+    expect(up.settings.learning).toBe(true) // 新欄位補上預設值
+    expect(up.swipe_history).toHaveLength(1)
+    expect(up.meals).toHaveLength(1)
+  })
+
+  it('超過 60 天的滑動紀錄會被清掉，用餐紀錄留著', () => {
+    const data = migrate({
+      swipe_history: [
+        { food: 'ramen', dir: 'yes', date: dayBefore(10) },
+        { food: 'ramen', dir: 'yes', date: dayBefore(100) },
+      ],
+      meals: [{ food: 'ramen', at: NOW - 100 * 86400000, date: dayBefore(100) }],
+    })
+    const p = prune(data, NOW)
+    expect(p.swipe_history).toHaveLength(1)
+    expect(p.meals).toHaveLength(1)
+  })
+
+  it('匯入壞掉的檔案會失敗，而且不回傳資料', () => {
+    expect(parseImport('不是 json')).toEqual({ ok: false, error: '這不是有效的 JSON 檔。' })
+    expect(parseImport('[]').ok).toBe(false)
+    expect(parseImport('{"swipe_history":"x"}').ok).toBe(false)
+    expect(parseImport('{"meals":[{"food":"ramen"}]}').ok).toBe(false)
+    expect(parseImport('{"swipe_history":[{"food":"ramen","dir":"maybe","date":"2026-12-01"}]}').ok).toBe(false)
+  })
+
+  it('正常的檔案可以匯入', () => {
+    const r = parseImport(
+      JSON.stringify({
+        schema_version: 1,
+        settings: { noPork: true },
+        swipe_history: [{ food: 'ramen', dir: 'no', date: '2026-12-02' }],
+        meals: [{ food: 'sushi', at: 1, date: '2026-12-02' }],
+      }),
+    )
+    expect(r.ok).toBe(true)
+    if (r.ok) {
+      expect(r.data.settings.noPork).toBe(true)
+      expect(r.data.swipe_history).toHaveLength(1)
+      expect(r.data.meals).toHaveLength(1)
+    }
+  })
+})
+
+describe('食物卡資料', () => {
+  it('剛好 36 張，id 不重複', () => {
+    expect(FOODS).toHaveLength(36)
+    expect(new Set(FOODS.map((f) => f.id)).size).toBe(36)
+    expect(new Set(FOODS.map((f) => f.name)).size).toBe(36)
+  })
+  it('自介最多 18 字，標籤剛好 2 個', () => {
+    for (const f of FOODS) {
+      expect(f.intro.length, f.name).toBeLessThanOrEqual(18)
+      expect(f.tags).toHaveLength(2)
+      expect(f.meals.length, f.name).toBeGreaterThan(0)
+    }
+  })
+})
+
+describe('食物圖', () => {
+  it('36 張卡都有對應的圖', async () => {
+    const { FOOD_ART } = await import('../foods/FoodArt')
+    for (const f of FOODS) expect(FOOD_ART[f.id], f.name).toBeTypeOf('function')
+    expect(Object.keys(FOOD_ART)).toHaveLength(36)
+  })
+})
+
+describe('口袋名單（B1）', () => {
+  const P = (food: string, name: string, at: number): PocketShop => ({ food, name, at })
+
+  it('存一家店，之後查得到', () => {
+    const r = addShop([], 'ramen', '巷口拉麵', 1000)
+    expect(r.added).toBe(true)
+    expect(r.pocket).toHaveLength(1)
+    expect(lastShop(r.pocket, 'ramen')?.name).toBe('巷口拉麵')
+  })
+
+  it('同一種食物同一家店不會存兩次，只更新時間', () => {
+    const one = addShop([], 'ramen', '巷口拉麵', 1000).pocket
+    const two = addShop(one, 'ramen', '巷口拉麵', 2000)
+    expect(two.pocket).toHaveLength(1)
+    expect(two.pocket[0].at).toBe(2000)
+  })
+
+  it('前後空白會去掉，空字串不存', () => {
+    expect(addShop([], 'ramen', '  巷口拉麵  ', 1).pocket[0].name).toBe('巷口拉麵')
+    const blank = addShop([], 'ramen', '   ', 1)
+    expect(blank.added).toBe(false)
+    expect(blank.pocket).toHaveLength(0)
+  })
+
+  it('同一種食物可以存不同家，最新的排前面', () => {
+    let p = addShop([], 'ramen', 'A 店', 1000).pocket
+    p = addShop(p, 'ramen', 'B 店', 2000).pocket
+    expect(p).toHaveLength(2)
+    expect(lastShop(p, 'ramen')?.name).toBe('B 店')
+  })
+
+  it('沒存過的食物回 undefined', () => {
+    expect(lastShop([P('ramen', 'A 店', 1)], 'sushi')).toBeUndefined()
+  })
+
+  it(`滿 ${POCKET_FREE_LIMIT} 家之後不再新增，也不會偷偷擠掉舊的`, () => {
+    let p: PocketShop[] = []
+    for (let i = 0; i < POCKET_FREE_LIMIT; i++) p = addShop(p, 'f' + i, '店' + i, i + 1).pocket
+    expect(p).toHaveLength(POCKET_FREE_LIMIT)
+    const over = addShop(p, 'ramen', '新的一家', 999)
+    expect(over.added).toBe(false)
+    expect(over.full).toBe(true)
+    expect(over.pocket).toHaveLength(POCKET_FREE_LIMIT)
+    expect(over.pocket.map((x) => x.name)).not.toContain('新的一家')
+  })
+
+  it('滿了還是可以更新已經存過的那一家', () => {
+    let p: PocketShop[] = []
+    for (let i = 0; i < POCKET_FREE_LIMIT; i++) p = addShop(p, 'f' + i, '店' + i, i + 1).pocket
+    const again = addShop(p, 'f0', '店0', 9999)
+    expect(again.added).toBe(true)
+    expect(again.full).toBe(false)
+    expect(again.pocket).toHaveLength(POCKET_FREE_LIMIT)
+    expect(lastShop(again.pocket, 'f0')?.at).toBe(9999)
+  })
+
+  it('移掉一家只移掉那一家', () => {
+    const p = [P('ramen', 'A 店', 1), P('ramen', 'B 店', 2), P('sushi', 'A 店', 3)]
+    const left = removeShop(p, 'ramen', 'A 店')
+    expect(left).toHaveLength(2)
+    expect(left.some((x) => x.food === 'ramen' && x.name === 'A 店')).toBe(false)
+    expect(left.some((x) => x.food === 'sushi' && x.name === 'A 店')).toBe(true)
+  })
+
+  it('店名用自己的搜尋連結，不加「附近」', async () => {
+    const { shopMapsUrl } = await import('./maps')
+    expect(shopMapsUrl('巷口拉麵')).toBe(
+      'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('巷口拉麵'),
+    )
+  })
+
+  it('舊資料沒有 pocket 欄位時升級成空陣列', () => {
+    expect(migrate({ meals: [], swipe_history: [] }).pocket).toEqual([])
+  })
+
+  it('匯入會保留口袋名單，壞掉的資料擋下來', () => {
+    const good = parseImport(JSON.stringify({ pocket: [P('ramen', 'A 店', 1)] }))
+    expect(good.ok && good.data.pocket).toHaveLength(1)
+    const bad = parseImport(JSON.stringify({ pocket: [{ food: 'ramen' }] }))
+    expect(bad.ok).toBe(false)
+  })
+})
+
+describe('地圖連結', () => {
+  it('用官方 Maps URLs，搜尋詞有正確編碼，不帶位置', async () => {
+    const { mapsUrl, searchText } = await import('./maps')
+    expect(searchText('拉麵')).toBe('附近 拉麵')
+    const u = mapsUrl('拉麵')
+    expect(u.startsWith('https://www.google.com/maps/search/?api=1&query=')).toBe(true)
+    expect(u).toBe('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('附近 拉麵'))
+    expect(u).not.toMatch(/lat|lng|location/)
+  })
+  it('36 張卡都有地圖搜尋詞', () => {
+    for (const f of FOODS) expect(f.mapQuery.length, f.name).toBeGreaterThan(0)
+  })
+})

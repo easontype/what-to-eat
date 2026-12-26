@@ -1,0 +1,38 @@
+:root {
+  color-scheme: light;
+  --bg: #fff6e6;
+  --card: #fffdf7;
+  --ink: #5a3b36;
+  --line: #6b463f;
+  --eye: #4a2f2a;
+  --blush: #f6aaa6;
+  --red: #d9484f;
+  --primary: #c93d45;
+  --blue: #b9d6ea;
+  --yellow: #f8d98a;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  overflow-x: clip;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.55 Huninn, 'PingFang TC', 'Noto Sans TC', sans-serif;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 3px;
+}

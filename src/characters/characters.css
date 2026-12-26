@@ -1,0 +1,68 @@
+/* 角色動畫：只動 transform 與 opacity */
+.ch {
+  display: block;
+  overflow: visible;
+}
+.ch .br {
+  animation: br 2.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+.ch.hippo .br {
+  animation-delay: -1.1s;
+}
+@keyframes br {
+  50% {
+    transform: scale(1.025, 0.975);
+  }
+}
+.ch .bl {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bl 4s infinite;
+}
+@keyframes bl {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+.ch.hop .hp {
+  animation: hop 0.55s ease-out;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+@keyframes hop {
+  30% {
+    transform: translateY(-24px) scale(0.96, 1.05);
+  }
+  70% {
+    transform: scale(1.07, 0.92);
+  }
+}
+.ch.mood-angry .br {
+  animation: shake 0.28s linear infinite;
+}
+@keyframes shake {
+  25% {
+    transform: translateX(-1.5px);
+  }
+  75% {
+    transform: translateX(1.5px);
+  }
+}
+.ch.mood-cheer .hp {
+  animation: hop 0.55s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ch *,
+  .ch {
+    animation: none !important;
+  }
+}

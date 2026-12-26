@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>撒嬌券試玩版</title>
+<meta name="claude:search" content="情侶撒嬌券的可點擊試玩版。選一張券、改寫文字、送出，再撕下票根兌換，兩隻原創角色小羊黏黏和小河馬呆呆會跟著做表情和抱抱。奶油色手帳風的可愛 2D 插畫，類似戀愛兌換券、情侶優惠券小遊戲。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
+<style>
+:root{color-scheme:light;--bg:#fff6e6;--ink:#5a3b36;--line:#6b463f;--pink:#f6aaa6;--blue:#a9c5df;--red:#d9484f;--field:#f9c3bb}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Huninn,"PingFang TC","Noto Sans TC",sans-serif;overflow-x:clip}
+main{max-width:560px;margin:auto;padding:0 16px 40px}
+button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+html{overflow-x:clip}.sky{overflow:hidden;background:var(--field);transition:background .4s;border-bottom:4px solid var(--line)}
+.sky>div{max-width:560px;margin:auto;padding:18px 16px 0;text-align:center}
+h1{font-size:32px;line-height:1.1;margin:0;font-weight:400}
+#say{margin:6px 0 0;min-height:1.6em}
+#scene{display:block;width:100%;overflow:visible}
+.ch{cursor:pointer}.ch [data-f]{display:none}
+.ch[data-m=idle] [data-f=idle],.ch[data-m=happy] [data-f=happy],.ch[data-m=angry] [data-f=angry],.ch[data-m=sleepy] [data-f=sleepy],.ch[data-m=shy] [data-f=shy]{display:inline}
+.mv{transition:transform .55s cubic-bezier(.3,1.6,.5,1)}
+.hug #sheep .mv{transform:translateX(36px) rotate(7deg)}
+.hug #hippo .mv{transform:translateX(-32px) rotate(-6deg)}
+.br{animation:br 2.6s ease-in-out infinite}
+#hippo .br{animation-delay:-1.1s}
+@keyframes br{50%{transform:scale(1.025,.975)}}
+.hop{animation:hop .55s ease-out}
+@keyframes hop{30%{transform:translateY(-24px) scale(.96,1.05)}70%{transform:scale(1.07,.92)}}
+.ch[data-m=angry] .br{animation:shake .28s linear infinite}
+@keyframes shake{25%{transform:translateX(-1.5px)}75%{transform:translateX(1.5px)}}
+.bl{transform-box:fill-box;transform-origin:center;animation:bl 4s infinite}
+@keyframes bl{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.hearts{opacity:0}.hug .hearts{animation:up 1.6s ease-out both}
+@keyframes up{0%{opacity:0;transform:translateY(24px) scale(.6)}30%{opacity:1}100%{opacity:1;transform:none}}
+</style>
+<header class="sky"><div>
+<h1>撒嬌券</h1><p id="say" aria-live="polite">點點看黏黏和呆呆</p>
+<svg id="scene" viewBox="0 0 400 214" role="img" aria-label="小羊黏黏和小河馬呆呆站在一起">
+<defs>
+<g id="wb"><circle cx="-31" cy="-40" r="20"/><circle cx="31" cy="-40" r="20"/><circle cx="-19" cy="-22" r="20"/><circle cx="19" cy="-22" r="20"/><circle cy="-42" r="31"/></g>
+<g id="wh"><circle cx="-29" cy="-108" r="14"/><circle cx="-12" cy="-118" r="16"/><circle cx="12" cy="-118" r="16"/><circle cx="29" cy="-108" r="14"/><circle cy="-108" r="15"/></g>
+<path id="ht" d="M0 7C-16-4-9-15 0-7 9-15 16-4 0 7Z"/>
+</defs>
+<path d="M-1200 176H0Q200 160 400 176H1600V216H-1200Z" fill="#fff6e6"/>
+<g fill="#fff6e6" opacity=".75"><circle cx="42" cy="54" r="13"/><circle cx="60" cy="48" r="17"/><circle cx="80" cy="55" r="12"/><circle cx="322" cy="34" r="11"/><circle cx="338" cy="28" r="15"/><circle cx="356" cy="35" r="11"/></g>
+<g class="hearts" fill="#d9484f"><use href="#ht" x="200" y="42"/><use href="#ht" x="0" y="0" transform="translate(170 26) scale(.7)"/><use href="#ht" transform="translate(231 22) scale(.8)"/></g>
+
+<g transform="translate(276 192)"><g class="ch" id="hippo" data-m="idle" tabindex="0" role="button" aria-label="點呆呆"><ellipse rx="56" ry="8" fill="#6b463f" opacity=".16"/><g class="mv"><g class="hp"><g class="br" stroke="#6b463f" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="-24" cy="-6" rx="15" ry="9" fill="#8fb0ce"/><ellipse cx="24" cy="-6" rx="15" ry="9" fill="#8fb0ce"/>
+<ellipse cy="-42" rx="50" ry="40" fill="#a9c5df"/><ellipse cy="-34" rx="30" ry="26" fill="#d6e5f0" stroke="none"/>
+<ellipse cx="-44" cy="-46" rx="10" ry="16" transform="rotate(28 -44 -46)" fill="#a9c5df"/><ellipse cx="44" cy="-46" rx="10" ry="16" transform="rotate(-28 44 -46)" fill="#a9c5df"/>
+<circle cx="-31" cy="-132" r="10" fill="#a9c5df"/><circle cx="31" cy="-132" r="10" fill="#a9c5df"/><g stroke="none" fill="#f6aaa6"><circle cx="-31" cy="-132" r="4.5"/><circle cx="31" cy="-132" r="4.5"/></g>
+<path d="M-42-108C-42-146 42-146 42-108C60-100 58-66 0-66S-60-100-42-108Z" fill="#a9c5df"/>
+<ellipse cy="-86" rx="46" ry="19" fill="#d6e5f0" stroke="none"/>
+<g stroke="none" fill="#6b463f"><ellipse cx="-13" cy="-96" rx="3" ry="2.4"/><ellipse cx="13" cy="-96" rx="3" ry="2.4"/></g>
+<g stroke="none" fill="#f6aaa6"><ellipse cx="-38" cy="-97" rx="8" ry="5"/><ellipse cx="38" cy="-97" rx="8" ry="5"/></g>
+<g fill="none">
+<g data-f="idle"><g class="bl" fill="#4a2f2a" stroke="none"><circle cx="-23" cy="-112" r="4.6"/><circle cx="23" cy="-112" r="4.6"/></g><path d="M-9-84Q0-78 9-84"/><path d="M2-81v5h6v-6" fill="#fff" stroke-width="2.2"/></g>
+<g data-f="happy"><path d="M-29-110q6-8 12 0M17-110q6-8 12 0"/><path d="M-11-86Q0-66 11-86Z" fill="#d9484f"/></g>
+<g data-f="shy"><g fill="#4a2f2a" stroke="none"><circle cx="-20" cy="-110" r="4.6"/><circle cx="26" cy="-110" r="4.6"/></g><path d="M-8-82q4-5 8 0t8 0"/><path d="M50-134q8 11 0 14q-8-3 0-14Z" fill="#fff" stroke-width="2.5"/></g>
+<g data-f="angry"><path d="M-31-122l13 6M31-122l-13 6"/><g fill="#4a2f2a" stroke="none"><circle cx="-22" cy="-110" r="4.6"/><circle cx="22" cy="-110" r="4.6"/></g><path d="M-8-80Q0-88 8-80"/></g>
+<g data-f="sleepy"><path d="M-29-111q6 5 12 0M17-111q6 5 12 0"/><ellipse cy="-81" rx="5" ry="4" fill="#d9484f"/></g>
+</g></g></g></g></g></g>
+
+<g transform="translate(128 192)"><g class="ch" id="sheep" data-m="idle" tabindex="0" role="button" aria-label="點黏黏"><ellipse rx="50" ry="8" fill="#6b463f" opacity=".16"/><g class="mv"><g class="hp"><g class="br" stroke-linecap="round" stroke-linejoin="round">
+<g fill="#c98a80" stroke="#6b463f" stroke-width="3.5"><ellipse cx="-18" cy="-6" rx="12" ry="8"/><ellipse cx="18" cy="-6" rx="12" ry="8"/></g>
+<use href="#wb" fill="#6b463f" stroke="#6b463f" stroke-width="7"/><use href="#wb" fill="#fbd3cf"/>
+<g fill="#ffeadb" stroke="#6b463f" stroke-width="3.5"><ellipse cx="-34" cy="-46" rx="8" ry="13" transform="rotate(35 -34 -46)"/><ellipse cx="34" cy="-46" rx="8" ry="13" transform="rotate(-35 34 -46)"/><ellipse cx="-46" cy="-90" rx="15" ry="8" transform="rotate(-24 -46 -90)"/><ellipse cx="46" cy="-90" rx="15" ry="8" transform="rotate(24 46 -90)"/><ellipse cy="-86" rx="41" ry="32"/></g>
+<use href="#wh" fill="#6b463f" stroke="#6b463f" stroke-width="7"/><use href="#wh" fill="#fbd3cf"/>
+<use href="#ht" transform="translate(27 -119) scale(1.05)" fill="#d9484f" stroke="#6b463f" stroke-width="2.5"/>
+<g fill="#f6aaa6"><ellipse cx="-28" cy="-76" rx="7.5" ry="5"/><ellipse cx="28" cy="-76" rx="7.5" ry="5"/></g>
+<g fill="none" stroke="#6b463f" stroke-width="3.5">
+<g data-f="idle"><g class="bl" fill="#4a2f2a" stroke="none"><circle cx="-16" cy="-84" r="4.6"/><circle cx="16" cy="-84" r="4.6"/></g><path d="M-7-75q3.500 5 7 0t7 0"/></g>
+<g data-f="happy"><path d="M-22-82q6-8 12 0M10-82q6-8 12 0"/><path d="M-8-76Q0-60 8-76Z" fill="#d9484f"/></g>
+<g data-f="shy"><path d="M-22-85l9 4-9 4M22-85l-9 4 9 4"/><path d="M-5-73q5 4 10 0"/></g>
+<g data-f="angry"><path d="M-24-94l12 6M24-94l-12 6"/><g fill="#4a2f2a" stroke="none"><circle cx="-16" cy="-82" r="4.6"/><circle cx="16" cy="-82" r="4.6"/></g><path d="M-6-69Q0-76 6-69"/><path d="M50-132l3-9M58-126l9-4M42-134l-3-8" stroke="#d9484f"/></g>
+<g data-f="sleepy"><path d="M-22-84q6 5 12 0M10-84q6 5 12 0"/><ellipse cy="-72" rx="4.500" ry="4" fill="#d9484f"/></g>
+</g></g></g></g></g></g>
+</svg></div></header>
+
+<main>
+<style>
+#tk{display:flex;margin:26px 0 20px;filter:none;position:relative}
+.p{background:var(--field);border:3.5px solid var(--line);transition:background .4s,transform .7s cubic-bezier(.5,0,.8,.5),opacity .7s}
+.a{flex:1;border-radius:18px 0 0 18px;border-right:3px dashed var(--line);padding:16px 18px 14px}
+.b{width:88px;border-radius:0 18px 18px 0;border-left:0;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;line-height:1.25;padding:8px}
+.b svg{width:38px}
+#who{margin:0;font-size:15px}
+h2{font-size:36px;line-height:1.15;font-weight:400;margin:4px 0 8px}
+#msg{display:block;width:100%;resize:none;border:0;border-radius:10px;background:#fff6e6;padding:9px 11px;height:72px;line-height:1.5}
+#msg[readonly]{background:none;padding-inline:0;outline:0}
+.done .b{transform:translate(26px,120px) rotate(28deg);opacity:0}
+#stamp{position:absolute;right:104px;bottom:12px;border:4px solid var(--red);color:var(--red);border-radius:12px;padding:3px 10px;font-size:22px;transform:rotate(-12deg);background:#fff6e6;visibility:hidden}
+.done #stamp{visibility:visible;animation:st .3s .35s both}
+@keyframes st{from{transform:rotate(-12deg) scale(2);opacity:0}}
+.sent{animation:fly .8s ease-in-out}
+@keyframes fly{45%{transform:translateY(-70px) scale(.25) rotate(-10deg);opacity:0}46%{transform:translateY(-70px) scale(.25) rotate(10deg);opacity:0}}
+#go{width:100%;border:3.5px solid var(--line);border-radius:18px;background:var(--red);color:#fff;font-size:21px;min-height:60px;box-shadow:0 5px 0 var(--line)}
+#go:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+#back{display:block;margin:12px auto 0;border:0;background:none;text-decoration:underline;text-underline-offset:4px;padding:0 16px}
+#pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+#pick button{border:3px solid var(--line);border-radius:14px;padding:8px 4px}
+#pick [aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff6e6,0 4px 0 var(--line)}
+#pw p{margin:24px 0 0}
+small{display:block;font-size:14px;margin-top:26px}
+[hidden]{display:none!important}
+</style>
+<section id="tk" aria-label="撒嬌券">
+<div class="p a"><p id="who">黏黏 送給 呆呆</p><h2 id="nm">抱抱券</h2><label for="msg" hidden>券上的話</label><textarea id="msg" maxlength="32" aria-label="券上的話">立刻抱抱 30 秒，不准先放手</textarea></div>
+<div class="p b"><svg viewBox="-14 -14 28 24"><use href="#ht" fill="#d9484f" stroke="#6b463f" stroke-width="1.800"/></svg><span>限用<br>一次</span></div>
+<div id="stamp">已兌換</div>
+</section>
+<button id="go">送給呆呆</button>
+<button id="back" hidden>重新選一張</button>
+<div id="pw"><p>選一張券，上面的字可以自己改</p><div id="pick"></div></div>
+<small>這是試玩版：送出和兌換都只在這支手機上模擬，還不會真的傳給另一半。</small>
+</main>
+
+<script>{
+const $=i=>document.getElementById(i),C=[
+['抱抱券','立刻抱抱 30 秒，不准先放手','#f9c3bb','shy','happy'],
+['免生氣券','這次先不氣，但要好好聽我說','#f5a08f','angry','shy'],
+['飲料券','帶一杯我愛喝的，甜度不能記錯','#f8d98a','happy','idle'],
+['摸頭券','摸摸頭，摸到我說可以停為止','#d9c6e8','sleepy','happy'],
+['你決定券','今天吃什麼由你選，不能說隨便','#bfdcc0','happy','shy'],
+['陪我券','手機放下，專心陪我一小時','#b9d6ea','shy','sleepy']];
+const N=['黏黏','呆呆'],E=['sheep','hippo'];
+let s={i:0,from:0,step:0,msg:C[0][1]};
+$('pick').innerHTML=C.map((c,i)=>`<button id="c${i}" data-i="${i}" style="background:${c[2]}">${c[0]}</button>`).join('');
+const mood=(k,m)=>$(E[k]).dataset.m=m;
+const hop=k=>{const e=$(E[k]).querySelector('.hp');e.classList.remove('hop');void e.getBoundingClientRect();e.classList.add('hop')};
+function draw(){
+ const c=C[s.i],a=N[s.from],b=N[1-s.from];
+ document.documentElement.style.setProperty('--field',c[2]);
+ $('who').textContent=`${a} 送給 ${b}`;$('nm').textContent=c[0];
+ if($('msg').value!==s.msg)$('msg').value=s.msg;$('msg').readOnly=s.step>0;
+ $('tk').classList.toggle('done',s.step==2);$('scene').classList.toggle('hug',s.step==2);
+ $('go').textContent=[`送給${b}`,'撕下票根，立刻兌換',`換${b}回送一張`][s.step];
+ $('back').hidden=!s.step;$('pw').hidden=s.step>0;
+ $('say').textContent=[`${a}想跟${b}撒嬌`,`${b}收到一張${c[0]}！`,'兌換成功，抱緊處理！'][s.step];
+ mood(s.from,s.step==2?'happy':c[3]);mood(1-s.from,s.step==2?'happy':s.step?c[4]:'idle');
+ C.forEach((_,i)=>$('c'+i).setAttribute('aria-pressed',i==s.i));
+}
+$('pick').onclick=e=>{const b=e.target.closest('button');if(!b)return;s.i=+b.dataset.i;s.msg=C[s.i][1];draw();hop(s.from)};
+$('msg').oninput=e=>s.msg=e.target.value;
+$('go').onclick=()=>{
+ if(s.step==0){if(!s.msg.trim())s.msg=C[s.i][1];s.step=1;$('tk').classList.add('sent');setTimeout(()=>$('tk').classList.remove('sent'),850);draw();hop(1-s.from)}
+ else if(s.step==1){s.step=2;draw();hop(0);hop(1);navigator.vibrate?.(40)}
+ else{const i=(s.i+1)%C.length;s={i,from:1-s.from,step:0,msg:C[i][1]};draw();hop(s.from)}
+};
+$('back').onclick=()=>{s.step=0;draw()};
+const M=['happy','shy','angry','sleepy','idle'],L=[['嘿嘿，再點我一下','不要一直看我啦','哼！','好睏喔……','抱抱在哪裡？'],['喔！你在叫我嗎','我、我沒有忘記啦','你不要生氣嘛','再睡五分鐘……','嗯？']],n=[0,0];
+E.forEach((id,k)=>{const f=()=>{const j=n[k]++%5;mood(k,M[j]);hop(k);$('say').textContent=`${N[k]}：${L[k][j]}`};
+ $(id).onclick=f;$(id).onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();f()}}});
+const start=d=>{if(d&&C[d.i])s={...s,...d};draw()};
+const h=window.claude?.hot;h?.snapshot?.(()=>s);
+h?.ready?h.ready(start):start(h?.data);
+}</script>
+</body></html>
