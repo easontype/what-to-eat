@@ -181,14 +181,14 @@ export async function makeShareImage(spec: ShareSpec): Promise<Blob | null> {
   if (spec.lead) centerText(ctx, spec.lead, badgeBottom + 68, 46, maxW, { maxLines: 2, min: 30 })
 
   // 角色站在底部兩側，和產品名稱同一條線上
-  const base = { y: 938, h: 330, w: 300 }
+  const base = { y: 900, h: 330, w: 300 }
   if (sheep) drawFit(ctx, sheep, { x: 72, y: base.y, w: base.w, h: base.h }, true)
   if (hippo) drawFit(ctx, hippo, { x: SHARE_W - 72 - base.w, y: base.y, w: base.w, h: base.h }, true)
 
   ctx.font = `52px ${FONT}`
   ctx.fillStyle = LINE
   ctx.textAlign = 'center'
-  ctx.fillText('今天吃什麼', SHARE_W / 2, 1306)
+  ctx.fillText('今天吃什麼', SHARE_W / 2, 1268)
 
   return new Promise((resolve) => {
     try {
@@ -199,16 +199,55 @@ export async function makeShareImage(spec: ShareSpec): Promise<Blob | null> {
   })
 }
 
-/** 優先走手機的系統分享。不支援、或使用者取消時回傳 false */
-export async function shareImageFile(blob: Blob, filename: string, text: string, url: string): Promise<boolean> {
+/** 分享或儲存圖片的結果，用來決定要跟使用者說什麼 */
+export type SaveOutcome = 'shared' | 'saved' | 'cancelled' | 'failed'
+
+type ClaudeHost = { claude?: { use?: (n: string) => Promise<unknown> } }
+type Downloads = { save: (r: { filename: string; data: Blob }) => Promise<unknown> }
+
+/**
+ * 把圖片交給使用者，依序試三條路：
+ * 1. 手機系統分享（LINE、訊息那一排）。
+ * 2. Artifact 私人連結裡的儲存能力（iPhone 上會開系統分享面板）。
+ * 3. 一般網頁下載。
+ * 三條都不行時回 'failed'，由畫面請使用者長按圖片。
+ */
+export async function shareImageFile(blob: Blob, filename: string, text: string, url: string): Promise<SaveOutcome> {
+  // 1. 系統分享。在 Artifact 的內嵌視窗裡會被擋掉，所以失敗很正常，繼續往下試
   try {
     const file = new File([blob], filename, { type: 'image/png' })
     const nav = navigator as Navigator & { canShare?: (d: unknown) => boolean }
-    if (!nav.share || !nav.canShare?.({ files: [file] })) return false
-    await nav.share({ files: [file], text, url })
-    return true
+    if (nav.share && nav.canShare?.({ files: [file] })) {
+      await nav.share({ files: [file], text, url })
+      return 'shared'
+    }
+  } catch (e) {
+    // 使用者自己按取消就不要再彈第二個視窗
+    if ((e as { name?: string })?.name === 'AbortError') return 'cancelled'
+  }
+
+  // 2. Artifact 的儲存能力。匯出備份也是走這條
+  try {
+    const dl = (await (window as ClaudeHost).claude?.use?.('downloads')) as Downloads | null | undefined
+    if (dl) {
+      await dl.save({ filename, data: blob })
+      return 'saved'
+    }
+  } catch (e) {
+    if ((e as { code?: string })?.code === 'declined') return 'cancelled'
+  }
+
+  // 3. 一般下載
+  try {
+    const href = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = href
+    a.download = filename
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(href), 1000)
+    return 'saved'
   } catch {
-    return false
+    return 'failed'
   }
 }
 

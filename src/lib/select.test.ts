@@ -464,10 +464,25 @@ describe('提案連結（PRD 8.1）', () => {
     expect(FOOD_CODES).toHaveLength(36)
   })
 
-  it('連結只帶食物代碼，換掉舊的 hash，不帶其他資料', () => {
+  it('連結只帶食物代碼，舊的 hash 和查詢字串都拿掉', () => {
     const u = proposalUrl('ramen', 'https://example.com/app/?a=1#/eat/sushi')
-    expect(u).toBe('https://example.com/app/?a=1#/eat/ramen')
+    expect(u).toBe('https://example.com/app/#/eat/ramen')
     expect(u).not.toMatch(/name|meal|pocket|history/)
+  })
+
+  it('設定了正式網址就改用它；只有網域時會補斜線', () => {
+    expect(proposalUrl('ramen', 'https://preview.test/x', 'https://example.com/eat')).toBe(
+      'https://example.com/eat#/eat/ramen',
+    )
+    expect(proposalUrl('ramen', 'https://preview.test/x', 'https://example.com')).toBe(
+      'https://example.com/#/eat/ramen',
+    )
+  })
+
+  it('組出來的連結自己解析得回同一張卡', () => {
+    const u = proposalUrl('beefnoodle', 'https://example.com/')
+    const r = parseRoute(new URL(u).hash)
+    expect(r.kind === 'eat' && r.food.id).toBe('beefnoodle')
   })
 
   it('代碼不在白名單時不組連結，原樣回傳', () => {

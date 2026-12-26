@@ -37,9 +37,10 @@
 .deck {
   position: relative;
   flex: 1 1 auto;
-  /* 留了 50px 廣告位之後，360×640 這種矮螢幕才不會多出一截捲動 */
-  min-height: 292px;
-  margin-bottom: 20px;
+  /* 下緣留白至少要 30px：後面兩張卡各往下疊 11px，再加 5px 陰影，
+     不然最底下那張的邊會壓到「不要／敲碗／可以吃」（真機回報） */
+  min-height: 268px;
+  margin-bottom: 38px;
   touch-action: pan-y;
 }
 .card {

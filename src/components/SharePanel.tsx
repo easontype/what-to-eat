@@ -1,9 +1,10 @@
 // 分享區塊：做一張 1080×1350 的 PNG，優先用手機的系統分享，
-// 不支援時提供下載圖片與複製連結（PRD 8.1）。
+// 不支援時改用儲存，再不行就請使用者長按圖片（PRD 8.1）。
 
 import { useRef, useState } from 'react'
 import ShareArt, { readShareArt } from './ShareArt'
 import { blobToDataUrl, makeShareImage, shareImageFile } from '../lib/shareimg'
+import { isPreviewLink } from '../lib/share'
 import { copyText } from '../lib/maps'
 
 type Props = {
@@ -55,19 +56,13 @@ export default function SharePanel({
     }
   }
 
-  const sysShare = async () => {
+  const sendImage = async () => {
     if (!png) return
-    if (await shareImageFile(png.blob, filename + '.png', text, url)) return
-    onToast('這個瀏覽器沒有系統分享，請長按圖片儲存')
-  }
-
-  const download = () => {
-    if (!png) return
-    const a = document.createElement('a')
-    a.href = png.src
-    a.download = filename + '.png'
-    a.click()
-    onToast('已送出下載。沒有反應的話，長按圖片也可以儲存')
+    const r = await shareImageFile(png.blob, filename + '.png', text, url)
+    if (r === 'shared') return
+    if (r === 'saved') onToast('圖片已儲存')
+    else if (r === 'cancelled') onToast('已取消，沒有存檔')
+    else onToast('這裡不能分享或下載，請長按上面的圖片儲存')
   }
 
   return (
@@ -82,13 +77,10 @@ export default function SharePanel({
       ) : (
         <>
           <img className="share-img" src={png.src} alt={`分享圖：${heading} ${badge}`} width={1080} height={1350} />
-          <p className="note">1080×1350 的圖片，長按可以存到相簿。圖片上不會出現日期、位置或不吃設定。</p>
+          <p className="note">1080×1350 的圖片。長按圖片可以直接存到相簿，這條路哪裡都能用。</p>
           <div className="chips share-acts">
-            <button className="chip chip-on" onClick={sysShare}>
-              分享圖片
-            </button>
-            <button className="chip" onClick={download}>
-              下載圖片
+            <button className="chip chip-on" onClick={sendImage}>
+              分享或儲存圖片
             </button>
             {url && (
               <button
@@ -104,6 +96,11 @@ export default function SharePanel({
               收起來
             </button>
           </div>
+          {url && isPreviewLink() && (
+            <p className="note">
+              連結目前會指向你現在開著的這一頁，傳給別人只會回到同一個預覽。等正式網址或 App 好了，這裡會自動換成能給別人開的連結。
+            </p>
+          )}
         </>
       )}
     </div>

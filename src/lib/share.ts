@@ -8,6 +8,18 @@ import { FOODS, foodById, type Food } from '../data/foods'
 /** 白名單：只有這些代碼可以出現在連結裡 */
 export const FOOD_CODES: readonly string[] = FOODS.map((f) => f.id)
 
+/**
+ * 提案連結要用的正式網址。
+ * 現在是空的，代表連結會指向「目前開著的這一頁」——在 Artifact 私人連結裡
+ * 傳出去只會回到同一個預覽頁，別人打不開。
+ * 之後 App 或公開網址好了，只要把這一行換成正式網址（結尾不要加斜線），
+ * 例如 'https://example.com/eat'，整個 App 的分享連結就會一起換過去。
+ */
+export const APP_BASE = ''
+
+/** 現在的連結是不是只對自己有效（還沒設定正式網址） */
+export const isPreviewLink = () => APP_BASE === ''
+
 export type Route = { kind: 'home' } | { kind: 'dev' } | { kind: 'eat'; food: Food }
 
 /**
@@ -25,11 +37,16 @@ export function parseRoute(hash: string): Route {
   return { kind: 'eat', food }
 }
 
-/** 去掉既有 hash 與查詢字串，組出提案連結 */
-export function proposalUrl(foodId: string, href: string): string {
+/**
+ * 組出提案連結：去掉既有的 hash 與查詢字串，只留網址本體加上食物代碼。
+ * 有設定 APP_BASE 就用它，沒有就用目前這一頁。
+ */
+export function proposalUrl(foodId: string, href: string, appBase: string = APP_BASE): string {
   if (!FOOD_CODES.includes(foodId)) return href
-  const base = href.split('#')[0]
-  return `${base}#/eat/${foodId}`
+  const base = (appBase || href).replace(/[#?].*$/, '')
+  // 只有網域、後面沒有路徑時要補一條斜線，不然會變成 example.com#/eat/…
+  const slash = /^[a-z][a-z0-9+.-]*:\/\/[^/]+$/i.test(base) ? '/' : ''
+  return `${base}${slash}#/eat/${foodId}`
 }
 
 /** 分享文字（PRD 8.1） */
