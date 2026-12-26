@@ -26,6 +26,7 @@ node scripts/make-artifact.mjs      # 打包成 artifact.html（發佈成私人�
 - 測試沒通過就直說，不可宣稱完成。
 - 需求衝突時的優先順序：隱私與資料正確 > 流程能走完 > 可愛程度 > 其他功能。
 - 自己做的決定寫進 `DECISIONS.md`。
+- 有 git（純本機，無遠端）。每做完一段就 commit 一次，訊息用中文寫做了什麼。
 
 ## 下一步
 
