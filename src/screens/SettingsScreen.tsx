@@ -71,14 +71,12 @@ export default function SettingsScreen({
           </button>
         </div>
         <p className="note">
-          開啟後只保留素食卡片，其餘不再出現。
-          {settings.vegetarian ? `目前符合的有 ${vegLeft} 張。` : `現在開啟的話會剩下 ${vegLeft} 張。`}
+          只留素食卡。{settings.vegetarian ? `目前 ${vegLeft} 張。` : `現在開啟會剩 ${vegLeft} 張。`}
         </p>
 
         <h3 className="sub">品項（{live}／{FOODS.length}）</h3>
         <p className="note">
-          <b>藍色</b>是現在會出現的，<b>白色</b>是不會出現的。上面兩區會直接影響這裡，
-          個別想加回來或拿掉，點一下就好。
+          <b>藍色</b>會出現，<b>白色</b>不會。點一下切換。
         </p>
         <div className="chips chips-wrap">
           {FOODS.map((f) => {
@@ -96,15 +94,12 @@ export default function SettingsScreen({
           })}
         </div>
         {live === 0 && <p className="warn">全部被擋掉了，放寬一項或點亮幾張才有得選。</p>}
-        <p className="warn">這是偏好篩選，不等於過敏標示。會過敏請依實際店家提供的資訊為主。</p>
-        <p className="note">是否全素、含不含某種食材，請依實際店家情況為主，這裡不代為判斷。</p>
+        <p className="warn">這是偏好篩選，不適合處理過敏。請直接向店家確認。</p>
       </Fold>
 
       <Fold title="口袋名單" note={`${pocket.length}／${POCKET_FREE_LIMIT} 家`}>
         {pocket.length === 0 ? (
-          <p className="note">
-            還是空的。決定吃什麼之後會問你「吃哪一家」，填過一次，下次配到同一種就直接帶你去那家。
-          </p>
+          <p className="note">還是空的。決定吃什麼之後會問「吃哪一家」，填過一次下次就直接帶你去。</p>
         ) : (
           <ul className="plain">
             {[...pocket]
@@ -121,17 +116,9 @@ export default function SettingsScreen({
               ))}
           </ul>
         )}
-        <ul className="plain note note-list">
-          <li>
-            <b>自由命名</b>：店名由你自訂，可以是招牌、代號或只有你看得懂的簡稱。
-          </li>
-          <li>
-            <b>純本機儲存</b>：只留在這台裝置，不上傳、不聯網查詢，也不追蹤你去了哪裡。
-          </li>
-          <li>
-            <b>免費版 {POCKET_FREE_LIMIT} 家</b>：額滿後先移除一家，即可繼續新增。
-          </li>
-        </ul>
+        <p className="note">
+          店名自己取，只存在這台裝置，不上傳。免費版 {POCKET_FREE_LIMIT} 家，額滿先移除一家。
+        </p>
       </Fold>
 
       <Fold
@@ -156,25 +143,15 @@ export default function SettingsScreen({
             {settings.haptics !== false ? '震動：開著' : '震動：關著'}
           </button>
         </div>
-        <ul className="plain note note-list">
-          <li>
-            <b>沒有音檔</b>：六種聲音都是按下去當場合成的，不會下載任何東西，離線也有聲音。
-          </li>
-          <li>
-            <b>震動只有 Android 有</b>：iPhone 的瀏覽器不支援，開著也不會震。
-          </li>
-          <li>
-            <b>跟著手機走</b>：手機轉靜音或關掉媒體音量時，這裡開著也不會出聲。
-          </li>
-        </ul>
+        <p className="note">手機靜音時不會出聲。震動只有 Android 有，iPhone 的瀏覽器不支援。</p>
       </Fold>
 
       <p className="note">偏好學習搬到「口味」那一頁了，在報告下面。</p>
 
       <h2 className="sec">我的資料</h2>
       <p className="note">
-        用餐紀錄、偏好與篩選設定只存在這台裝置的這個瀏覽器，不會上傳。清除瀏覽器資料會一併消失，建議定期匯出備份。
-        {degraded && ' 這個瀏覽器目前不允許寫入本機儲存，關閉頁面後紀錄不會保留。'}
+        全部只存在這個瀏覽器，不會上傳。清除瀏覽器資料就會消失，建議定期匯出備份。
+        {degraded && ' 這個瀏覽器不允許寫入本機儲存，關掉頁面後紀錄不會保留。'}
       </p>
       <div className="chips">
         <button className="chip" onClick={onExport}>
@@ -216,15 +193,12 @@ export default function SettingsScreen({
         </button>
       )}
       <h2 className="sec">隱私說明</h2>
-      <p className="note">
-        資料存在哪裡、會不會上傳、會連到外面的哪些地方，全部寫在這一頁。
-      </p>
       <a className="chip chip-link" href="#/privacy">
         看隱私說明
       </a>
 
       <p className="note">
-        本程式不保證店家營業狀態與口味，也不提供過敏安全判斷，一切請依實際店家情況為主。
+        不保證店家營業狀態與口味，請依實際店家情況為主。
         {import.meta.env.DEV && (
           <>
             <br />

@@ -51,7 +51,7 @@ function Learning({ settings, swipes, meals, onChange, onResetLearning }: Omit<P
       </div>
       {confirmReset && (
         <>
-          <p className="warn">重設後，下面兩個清單會清空，偏好從頭重新學起。用餐紀錄不受影響。</p>
+          <p className="warn">重設後偏好從頭學起，用餐紀錄不受影響。</p>
           <div className="chips">
             <button
               className="chip chip-off"
@@ -105,20 +105,16 @@ function Learning({ settings, swipes, meals, onChange, onResetLearning }: Omit<P
       <h3 className="sub">×1.00 是什麼意思</h3>
       <ul className="plain note note-list">
         <li>
-          <b>每張卡都從 ×1.00 開始</b>：右滑加一點、按下「就吃這個」加比較多、左滑減一點。
-          只看最近 60 天，同一種食物同一天最多各算一次。分數最低 ×{WEIGHT_MIN.toFixed(2)}、最高 ×
-          {WEIGHT_MAX.toFixed(2)}。
+          <b>怎麼算</b>：每張卡從 ×1.00 起算，右滑加一點、「就吃這個」加多一點、左滑減一點。只看最近
+          60 天，範圍 ×{WEIGHT_MIN.toFixed(2)}–×{WEIGHT_MAX.toFixed(2)}。
         </li>
         <li>
-          <b>分數高只是比較容易被抽到</b>：不保證一定出現，分數低的也不會永遠消失。
-          每一輪固定留 2 張「探索卡」，從你最少看到的裡面挑。
+          <b>有什麼用</b>：分數高比較容易被抽到，不保證出現；低的也不會消失，每輪固定留 2 張探索卡。
+          符合現在餐期的再乘 1.5 倍。
         </li>
         <li>
-          <b>還有時段加成</b>：符合現在餐期的卡會再乘 1.5 倍，所以同一張卡早上和半夜的機會不一樣。
-        </li>
-        <li>
-          <b>想調整</b>：關掉「學習中」就一律照 ×1.00 平等看待；按「重設學習」讓分數全部歸零重學。
-          不想看到某幾張，到「設定 → 味覺設定 → 品項」把它點暗就好。
+          <b>想調整</b>：關掉學習就一律平等；重設學習讓分數歸零。不想看到某幾張，到「設定 →
+          品項」點暗。
         </li>
       </ul>
     </>
@@ -149,7 +145,7 @@ export default function Report({ meals, swipes, settings, onToast, onAgain, onCh
         <p className="empty">
           這個月按過 {r.count} 次「就吃這個」，還差 {r.need} 次就會長出報告。
         </p>
-        <p className="note">每個自然月重新計算，滿 {REPORT_MIN} 次才開放。紀錄只存在這台裝置，不會上傳。</p>
+        <p className="note">每個月重新計算，滿 {REPORT_MIN} 次才開放。</p>
         {learning}
       </section>
     )
@@ -198,10 +194,7 @@ export default function Report({ meals, swipes, settings, onToast, onAgain, onCh
         label="做一張報告圖"
       />
 
-      <p className="note">
-        只計算這個月、而且沒有標記「後來沒吃」的紀錄。同票時並列顯示，不任意指定第一名。
-        報告不計算熱量，也不評論健康或身材。
-      </p>
+      <p className="note">只算這個月、沒標記「後來沒吃」的紀錄，同票並列。不計熱量，也不評論健康。</p>
 
       {learning}
     </section>
