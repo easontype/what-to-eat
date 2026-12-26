@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { FOODS, type Food } from '../data/foods'
+import { FOODS, foodById, type Food } from '../data/foods'
 import {
   DECK_SIZE,
   DEFAULT_SETTINGS,
@@ -321,6 +321,35 @@ describe('食物卡資料', () => {
     expect(FOODS.length).toBeGreaterThanOrEqual(DECK_SIZE)
     expect(new Set(FOODS.map((f) => f.id)).size).toBe(FOODS.length)
     expect(new Set(FOODS.map((f) => f.name)).size).toBe(FOODS.length)
+  })
+
+  it('contains 只標一定含有的：可以換口味的卡片不被不吃設定擋掉', () => {
+    // 真機回報：按「不吃豬」連便當、燒肉、丼飯、鐵板燒都消失，但這些都點得到別的口味。
+    const switchable = ['bento', 'hotpot', 'yakiniku', 'donburi', 'teppanyaki', 'buffet', 'luwei', 'rechao', 'convenience', 'burger', 'pizza', 'brunch']
+    for (const id of switchable) {
+      const f = foodById(id)
+      expect(f, id).toBeDefined()
+      expect(f!.contains, f!.name).toEqual([])
+    }
+    // 反過來，定義上就含有的要留著，不然篩選等於沒用。
+    expect(foodById('beefnoodle')!.contains).toContain('beef')
+    expect(foodById('luroufan')!.contains).toContain('pork')
+    expect(foodById('sushi')!.contains).toContain('seafood')
+    expect(foodById('tteokbokki')!.contains).toContain('spicy')
+  })
+
+  it('每一種不吃設定都還擋得到東西，也還剩得下一輪的量', () => {
+    const keys = [
+      ['noBeef', 'beef'],
+      ['noPork', 'pork'],
+      ['noSeafood', 'seafood'],
+      ['noSpicy', 'spicy'],
+    ] as const
+    for (const [, tag] of keys) {
+      const hit = FOODS.filter((f) => f.contains.includes(tag))
+      expect(hit.length, tag).toBeGreaterThanOrEqual(3)
+      expect(FOODS.length - hit.length, tag).toBeGreaterThanOrEqual(DECK_SIZE)
+    }
   })
 
   it('每一種料理類別至少 6 張', () => {

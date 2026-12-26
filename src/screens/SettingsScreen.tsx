@@ -59,6 +59,7 @@ export default function SettingsScreen({
             </button>
           ))}
         </div>
+        <p className="note">只會擋掉一定含有的，像便當、火鍋、燒肉這種可以換口味的還是會出現。</p>
 
         <h3 className="sub">只吃素</h3>
         <div className="chips">

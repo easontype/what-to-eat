@@ -64,7 +64,9 @@ node scripts/make-artifact.mjs      # 打包成 artifact.html（發佈成私人�
   重新部署：`npm run build` 後把 `dist` 推到 `gh-pages`（見 `scripts/` 旁的 `deploy.yml`）。
   `.github/workflows/deploy.yml` 已寫好但**還沒推上去**，gh 的 token 缺 `workflow` 權限；
   產品負責人執行 `gh auth refresh -s workflow` 後即可推，之後推 main 就自動部署。
-- 原本「公開網址暫緩」已解除。網頁廣告要 AdSense、需本人申請且先有公開網址，所以廣告位只預留空間不接。
+- 原本「公開網址暫緩」已解除。
+- **不吃設定改成只擋「一定含有」（2026-12-26）**：`contains` 語意改掉，34 張可換口味／自己夾／配料自選的卡片不再被擋
+  （便當、火鍋、燒肉、丼飯、鐵板燒…）。只剩牛 3、豬 10、海鮮 5、辣 7 張會被篩掉。設定頁加了一句說明。131 項測試。網頁廣告要 AdSense、需本人申請且先有公開網址，所以廣告位只預留空間不接。
 
 ## 檔案地圖
 
