@@ -8,7 +8,7 @@ const files = readdirSync(assets)
 const css = readFileSync(join(assets, files.find((f) => f.endsWith('.css'))), 'utf8')
 const js = readFileSync(join(assets, files.find((f) => f.endsWith('.js'))), 'utf8')
 
-const out = `<title>今天吃什麼</title>
+const out = `<title>敲碗吧</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">

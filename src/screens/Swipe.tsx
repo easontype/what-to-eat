@@ -71,7 +71,7 @@ export default function Swipe({
   return (
     <>
       <header className="bar">
-        <span className="brand">今天吃什麼</span>
+        <span className="brand">敲碗吧</span>
         <button
           className={'meal-chip' + (mealIsAuto ? '' : ' meal-chip-manual')}
           aria-expanded={pickerOpen}

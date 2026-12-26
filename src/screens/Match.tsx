@@ -67,7 +67,7 @@ export default function Match({
           heading="今天想吃這個"
           badge={food.name}
           lead={proposalText(food.name)}
-          filename={`今天吃什麼-${food.name}`}
+          filename={`敲碗吧-${food.name}`}
           text={proposalText(food.name)}
           url={proposalUrl(food.id, location.href)}
           onToast={onToast}

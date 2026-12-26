@@ -304,7 +304,7 @@ export default function App() {
   const exportData = async () => {
     const data = cur()
     const text = toJSON(data)
-    const filename = `今天吃什麼-備份-${twDate()}.json`
+    const filename = `敲碗吧-備份-${twDate()}.json`
     // 在 claude.ai 的私人連結裡，普通的下載連結不會動作，要走它的下載能力
     const w = window as unknown as { claude?: { use?: (n: string) => Promise<unknown> } }
     try {

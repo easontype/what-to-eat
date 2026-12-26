@@ -188,7 +188,7 @@ export async function makeShareImage(spec: ShareSpec): Promise<Blob | null> {
   ctx.font = `52px ${FONT}`
   ctx.fillStyle = LINE
   ctx.textAlign = 'center'
-  ctx.fillText('今天吃什麼', SHARE_W / 2, 1268)
+  ctx.fillText('敲碗吧', SHARE_W / 2, 1268)
 
   return new Promise((resolve) => {
     try {
