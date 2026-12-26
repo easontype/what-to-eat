@@ -11,7 +11,8 @@ import Records from './screens/Records'
 import Report from './screens/Report'
 import SettingsScreen from './screens/SettingsScreen'
 import Swipe, { type FlyState } from './screens/Swipe'
-import { twDate } from './lib/date'
+import { currentMeal, twDate, type Meal } from './lib/date'
+import { introOf, introsFor, seenMap } from './lib/intro'
 import { parseRoute, type Route } from './lib/share'
 import { addShop, lastShop, removeShop, type Settings } from './lib/select'
 import {
@@ -54,6 +55,8 @@ export default function App() {
   const [shopInput, setShopInput] = useState('')
   /** 配對頁的「問問對方想不想吃」有沒有展開 */
   const [shareOpen, setShareOpen] = useState(false)
+  /** 手動挑的餐期。null＝照現在的時間判斷。只留在這次開啟，重新整理就回到自動 */
+  const [mealPick, setMealPick] = useState<Meal | null>(null)
 
   useEffect(() => {
     const f = () => setRoute(parseRoute(location.hash))
@@ -79,6 +82,9 @@ export default function App() {
   const data = state
   const round = data?.current_round ?? null
   const deckFoods = useMemo(() => (round ? foodsOf(round) : []), [round])
+  // 這一輪每張卡要顯示哪一句自介（PRD 17：三句輪替）
+  const swipeLog = data?.swipe_history
+  const intros = useMemo(() => introsFor(deckFoods, swipeLog ?? []), [deckFoods, swipeLog])
 
   if (route.kind === 'dev') return <DevCharacters />
   if (!data) return <main className="wrap loading">載入中…</main>
@@ -91,11 +97,22 @@ export default function App() {
     void patch(part)
   }
   const setRound = (r: RoundState | null) => save({ current_round: r })
+  /** 發新的一輪，帶上目前（可能是手動挑的）餐期 */
+  const dealRound = (d: AppData, meal: Meal | null = mealPick) =>
+    makeRound(d, Date.now(), Math.random, meal ?? undefined)
   const newRound = () => {
     setFlyAway(null)
     setSay('')
     setShareOpen(false)
-    setRound(makeRound(cur()))
+    setRound(dealRound(cur()))
+  }
+
+  /** 換餐期就重發這一輪，不然什麼都沒發生 */
+  const pickMeal = (m: Meal | null) => {
+    setMealPick(m)
+    setFlyAway(null)
+    setSay('')
+    setRound(dealRound(cur(), m))
   }
 
   /** 把 #/eat/… 從網址拿掉，不留一個空的 # */
@@ -108,7 +125,7 @@ export default function App() {
     const data = cur()
     // 不吃設定改了就重發這一輪，免得被排除的食物還留在卡組裡
     const settings = { ...data.settings, ...part }
-    save({ settings, current_round: makeRound({ ...data, settings }) })
+    save({ settings, current_round: dealRound({ ...data, settings }) })
   }
 
   /** 套用一個 Step：存資料、換台詞 */
@@ -247,7 +264,7 @@ export default function App() {
       setToast('匯入失敗：' + r.error)
       return
     }
-    save({ ...r.data, current_round: makeRound(r.data) })
+    save({ ...r.data, current_round: dealRound(r.data) })
     setToast('匯入完成')
   }
 
@@ -257,13 +274,13 @@ export default function App() {
     const data = cur()
     const settings = { ...data.settings, learningResetAt: Date.now() }
     const next = { ...data, settings, swipe_history: [] }
-    save({ settings, swipe_history: [], current_round: makeRound(next) })
+    save({ settings, swipe_history: [], current_round: dealRound(next) })
     setToast('已重設，兩個清單都清空了')
   }
 
   const wipeAll = async () => {
     const fresh = await wipe()
-    dataRef.current = { ...fresh, current_round: makeRound(fresh) }
+    dataRef.current = { ...fresh, current_round: dealRound(fresh) }
     setState(dataRef.current)
     setTab('swipe')
     setToast('資料已全部刪除')
@@ -321,6 +338,7 @@ export default function App() {
     return shell(
       <Proposal
         food={route.food}
+        intro={introOf(route.food, seenMap(data.swipe_history).get(route.food.id) ?? 0)}
         onAccept={() => acceptProposal(route.food.id)}
         onOwnRound={() => {
           clearRoute()
@@ -431,11 +449,15 @@ export default function App() {
       explore={round.explore}
       say={data.settings.seenHint ? say : '右滑可以吃，左滑今天不要，敲碗就決定'}
       flyAway={flyAway}
+      meal={mealPick ?? currentMeal()}
+      mealIsAuto={mealPick === null}
       onCommit={commit}
       onKnock={knock}
       onBack={back}
       onFlyEnd={(seq) => setFlyAway((v) => (v && v.seq === seq ? null : v))}
       onFixSettings={() => setTab('settings')}
+      onPickMeal={pickMeal}
+      intros={intros}
     />,
   )
 }

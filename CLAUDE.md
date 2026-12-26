@@ -42,9 +42,12 @@ node scripts/make-artifact.mjs      # 打包成 artifact.html（發佈成私人�
 - **M2 B1 完成**：口袋名單。店名使用者自己打，存在本機 `pocket`，免費版 5 家，滿了不擠掉舊的。48 項測試。
 - **M2 B2、B3 完成**：底部 50px 廣告位（只佔位置）、1080×1350 分享圖（前端 canvas）、`#/eat/<代碼>` 提案連結（白名單驗證）、口味報告（第四個分頁）。66 項測試。
 - M2 剩下：PWA、隱私說明（產品負責人指定暫緩）。
-- **M3 進行中**：食物卡 36 → 49 張（素食 8、早餐 12）、設定頁改成可展開的「味覺設定」「口袋名單」、
-  兩份卡片清單合併成一排「品項」（藍＝會出現／白＝不會出現）、「越滑越懂你」搬到口味頁並加白話解釋。77 項測試。
-  還沒決定要不要新增料理類別（等他看過補完的卡再說）。
+- **M3 進行中**：食物卡 36 → **58 張**（素食 8、早餐 16、宵夜 20）、每張 **3 句自介輪替**、
+  設定頁改成可展開的「味覺設定」「口袋名單」、兩份卡片清單合併成一排「品項」（藍＝會出現／白＝不會出現）、
+  「越滑越懂你」搬到口味頁並加白話解釋、標題列可以**手動切餐期**。
+  架構整改：一輪的狀態機抽成 `lib/round.ts` 純函式，七個畫面抽成 `screens/`。**119 項測試**。
+- M3 還沒做：是否新增料理類別（等他看過補完的卡再決定）。
+- 上線前還缺：正式名稱、隱私說明、客服信箱、移掉開發頁、PWA、公開網址、真機測試。
 - 公開網址暫緩（產品負責人決定）。網頁廣告要 AdSense、需本人申請且先有公開網址，所以廣告位只預留空間不接。
 
 ## 檔案地圖
@@ -53,9 +56,12 @@ node scripts/make-artifact.mjs      # 打包成 artifact.html（發佈成私人�
 |---|---|
 | `src/characters/Characters.tsx` | 黏黏、呆呆。形狀沿用 `character-reference.html`，原點在兩腳中央地面，基準高度 140 單位 |
 | `src/characters/characters.css` | 呼吸 2.6s、眨眼 4s、跳躍 0.55s；尊重 `prefers-reduced-motion` |
-| `src/foods/FoodArt.tsx` | 49 張食物 SVG，共用碗／盤／盒／袋／杯底座 |
+| `src/foods/FoodArt.tsx` | 58 張食物 SVG，共用碗／盤／盒／袋／杯底座 |
 | `src/data/foods.ts` | 食物卡資料（名稱、自介、標籤、地圖搜尋詞） |
-| `src/App.tsx` | 畫面切換、一輪的狀態機、各種動作 |
+| `src/App.tsx` | 狀態、路由、版面。畫面在 `screens/`，一輪的規則在 `lib/round.ts` |
+| `src/lib/round.ts` | 一輪的狀態機（5.2、7.3）。純函式，不碰畫面，所以測得到 |
+| `src/lib/intro.ts` | 三句自介輪替（PRD 17） |
+| `src/screens/Swipe.tsx`、`Match.tsx`、`Accepted.tsx`、`Finals.tsx`、`Proposal.tsx` | 五個主要畫面 |
 | `src/components/Cards.tsx` | 卡片、滑卡手勢、飛出動畫、圖示 |
 | `src/lib/select.ts` | 選牌（7.1）、個人權重（7.2）、決賽（7.3）。不碰畫面也不碰儲存，方便測試 |
 | `src/lib/storage.ts` | IndexedDB、資料升級、匯出匯入 |
@@ -66,7 +72,7 @@ node scripts/make-artifact.mjs      # 打包成 artifact.html（發佈成私人�
 | `src/lib/shareimg.ts` | 1080×1350 分享圖：把畫面上的 SVG 序列化後畫到 canvas |
 | `src/components/SharePanel.tsx`、`ShareArt.tsx` | 分享區塊與畫在畫面外的圖片素材 |
 | `src/screens/Report.tsx` | 口味報告畫面，底下收著「越滑越懂你」 |
-| `src/lib/select.test.ts` | 全部的測試 |
+| `src/lib/*.test.ts` | 測試：`select`（選牌、權重、儲存、分享、報告）、`round`（一輪的結局）、`intro` |
 | `src/components/Fold.tsx` | 可展開收起的設定欄 |
 | `src/screens/Records.tsx`、`SettingsScreen.tsx` | 紀錄頁、設定頁（味覺設定／口袋名單兩個設定欄） |
 | `src/screens/DevCharacters.tsx` | `#/dev/characters` 對照頁，正式版不公開 |

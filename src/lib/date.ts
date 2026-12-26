@@ -24,8 +24,22 @@ export function withinDays(date: string, n: number, now: number | Date = Date.no
   return d >= 0 && d < n
 }
 
+export type Meal = 'breakfast' | 'lunch' | 'dinner' | 'latenight'
+
+/** 四個餐期，照一天的順序 */
+export const MEALS: Meal[] = ['breakfast', 'lunch', 'dinner', 'latenight']
+
+const MEAL_LABEL: Record<Meal, string> = {
+  breakfast: '早餐',
+  lunch: '午餐',
+  dinner: '晚餐',
+  latenight: '宵夜',
+}
+
+export const mealLabel = (m: Meal): string => MEAL_LABEL[m]
+
 /** 目前的餐期（台灣時間）。宵夜從 21:00 到隔天 4:59 */
-export function currentMeal(at: number | Date = Date.now()): 'breakfast' | 'lunch' | 'dinner' | 'latenight' {
+export function currentMeal(at: number | Date = Date.now()): Meal {
   const ms = at instanceof Date ? at.getTime() : at
   const h = new Date(ms + TW_OFFSET_MS).getUTCHours()
   if (h >= 5 && h < 11) return 'breakfast'

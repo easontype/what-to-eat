@@ -229,6 +229,8 @@ export function buildDeck(opts: {
   now?: number
   rnd?: () => number
   size?: number
+  /** 手動指定餐期；沒給就照現在的時間 */
+  meal?: Meal
 }): DeckResult {
   const { settings, swipes = [], meals = [], now = Date.now(), rnd = Math.random, size = DECK_SIZE } = opts
 
@@ -253,7 +255,7 @@ export function buildDeck(opts: {
   if (base.length <= size) return { cards: shuffled(base, rnd), explore: [] }
 
   // 3. 目前餐期的卡權重乘 1.5；4. 依個人權重抽 6 張
-  const meal: Meal = currentMeal(now)
+  const meal: Meal = opts.meal ?? currentMeal(now)
   const weights = new Map<string, number>()
   for (const f of base) {
     const w = settings.learning ? foodWeight(f.id, swipes, meals, now, settings.learningResetAt) : 1

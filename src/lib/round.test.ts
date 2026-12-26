@@ -257,6 +257,51 @@ describe('記下這一餐', () => {
   })
 })
 
+describe('手動切餐期', () => {
+  const NIGHT = Date.parse('2026-12-25T15:00:00Z') // 台灣時間 23:00，宵夜
+
+  it('沒指定時照現在的時間算，指定了就用指定的', () => {
+    const base: AppData = { ...EMPTY_DATA, settings: S() }
+    // 同一組亂數、同一個時間，只差在餐期，發出來的牌組應該不同
+    const auto = makeRound(base, NIGHT, seeded(21))
+    const asBreakfast = makeRound(base, NIGHT, seeded(21), 'breakfast')
+    expect(auto.deck).not.toEqual(asBreakfast.deck)
+  })
+
+  it('指定早餐時，牌組裡的早餐卡比照時間算的多', () => {
+    const base: AppData = { ...EMPTY_DATA, settings: S() }
+    const countBreakfast = (deck: string[]) =>
+      deck.filter((id) => foodById(id)?.meals.includes('breakfast')).length
+    let picked = 0
+    let autoed = 0
+    // 單一輪會受亂數影響，跑 40 輪看整體趨勢
+    for (let i = 0; i < 40; i++) {
+      picked += countBreakfast(makeRound(base, NIGHT, seeded(i), 'breakfast').deck)
+      autoed += countBreakfast(makeRound(base, NIGHT, seeded(i)).deck)
+    }
+    expect(picked).toBeGreaterThan(autoed)
+  })
+
+  it('指定餐期不會讓不吃設定失效', () => {
+    const base: AppData = { ...EMPTY_DATA, settings: S({ noPork: true, noBeef: true }) }
+    for (const meal of ['breakfast', 'lunch', 'dinner', 'latenight'] as const) {
+      const r = makeRound(base, NIGHT, seeded(5), meal)
+      for (const id of r.deck) {
+        const f = foodById(id)!
+        expect(f.contains.includes('pork'), f.name).toBe(false)
+        expect(f.contains.includes('beef'), f.name).toBe(false)
+      }
+    }
+  })
+
+  it('指定的餐期沒有專屬卡時，還是發得出一整輪', () => {
+    const base: AppData = { ...EMPTY_DATA, settings: S() }
+    for (const meal of ['breakfast', 'lunch', 'dinner', 'latenight'] as const) {
+      expect(makeRound(base, NIGHT, seeded(3), meal).deck, meal).toHaveLength(8)
+    }
+  })
+})
+
 describe('結局不受畫面影響', () => {
   it('同一份資料、同一組亂數，算兩次結果一樣', () => {
     const d = swipeAll(fresh(), 5)

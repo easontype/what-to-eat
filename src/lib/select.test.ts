@@ -334,12 +334,23 @@ describe('食物卡資料', () => {
       expect(FOODS.filter((f) => f.meals.includes(meal)).length, meal).toBeGreaterThanOrEqual(DECK_SIZE)
     }
   })
-  it('自介最多 18 字，標籤剛好 2 個', () => {
+  it('每張卡三句自介、每句最多 18 字，標籤剛好 2 個', () => {
     for (const f of FOODS) {
-      expect(f.intro.length, f.name).toBeLessThanOrEqual(18)
+      // PRD 第 17 節：每張至少 3 句輪替，免得看幾次就膩
+      expect(f.intros.length, f.name).toBeGreaterThanOrEqual(3)
+      expect(new Set(f.intros).size, f.name).toBe(f.intros.length)
+      for (const line of f.intros) {
+        expect(line.length, f.name + '：' + line).toBeLessThanOrEqual(18)
+        expect(line.length, f.name).toBeGreaterThan(0)
+      }
       expect(f.tags).toHaveLength(2)
       expect(f.meals.length, f.name).toBeGreaterThan(0)
     }
+  })
+
+  it('自介不寫年齡、身材、外貌，也不攻擊任何飲食', () => {
+    const banned = ['歲', '身材', '胖', '瘦', '醜', '美醜', '男生', '女生', '減肥', '噁心', '難吃']
+    for (const f of FOODS) for (const line of f.intros) for (const w of banned) expect(line, f.name).not.toContain(w)
   })
 })
 

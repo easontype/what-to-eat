@@ -7,10 +7,12 @@ import { Hippo, Sheep } from '../characters/Characters'
 
 export default function Proposal({
   food,
+  intro,
   onAccept,
   onOwnRound,
 }: {
   food: Food
+  intro: string
   onAccept: () => void
   onOwnRound: () => void
 }) {
@@ -18,7 +20,7 @@ export default function Proposal({
   return (
     <section className="screen">
       <h1 className="big">有人想和你吃{food.name}</h1>
-      <p className="lead">{food.intro}</p>
+      <p className="lead">{intro}</p>
       <div className="match-stage">
         <Sheep mood="shy" size={96} />
         <div className="match-food">{Art ? <Art /> : null}</div>

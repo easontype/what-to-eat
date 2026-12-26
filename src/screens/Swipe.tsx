@@ -1,8 +1,10 @@
 // 滑卡（首頁）。卡組與手勢在 components/Cards，這裡只負責排版。
 
+import { useState } from 'react'
 import type { Food } from '../data/foods'
 import { Hippo } from '../characters/Characters'
 import { FlyAway, IconBowl, IconNo, IconYes, SwipeCard, type Dir } from '../components/Cards'
+import { MEALS, mealLabel, type Meal } from '../lib/date'
 
 export type FlyState = { food: Food; dir: Dir; fromX: number; seq: number } | null
 
@@ -13,11 +15,15 @@ export default function Swipe({
   explore,
   say,
   flyAway,
+  meal,
+  mealIsAuto,
   onCommit,
   onKnock,
   onBack,
   onFlyEnd,
   onFixSettings,
+  onPickMeal,
+  intros,
 }: {
   foods: Food[]
   idx: number
@@ -25,12 +31,21 @@ export default function Swipe({
   explore: string[]
   say: string
   flyAway: FlyState
+  /** 現在算的是哪一個餐期 */
+  meal: Meal
+  /** 是照時間自己判斷的，還是使用者自己挑的 */
+  mealIsAuto: boolean
   onCommit: (d: Dir, fromX?: number) => void
   onKnock: () => void
   onBack: () => void
   onFlyEnd: (seq: number) => void
   onFixSettings: () => void
+  /** 挑一個餐期；null 代表交還給時間自己判斷 */
+  onPickMeal: (m: Meal | null) => void
+  /** 食物 id → 這次要顯示的那一句自介（三句輪替） */
+  intros: Map<string, string>
 }) {
+  const [pickerOpen, setPickerOpen] = useState(false)
   if (foods.length === 0)
     return (
       <section className="screen">
@@ -51,18 +66,66 @@ export default function Swipe({
     <>
       <header className="bar">
         <span className="brand">今天吃什麼</span>
+        <button
+          className={'meal-chip' + (mealIsAuto ? '' : ' meal-chip-manual')}
+          aria-expanded={pickerOpen}
+          aria-label={`現在算${mealLabel(meal)}的卡，點一下可以改`}
+          onClick={() => setPickerOpen(!pickerOpen)}
+        >
+          {mealLabel(meal)}
+          {mealIsAuto ? '' : '（手動）'}
+        </button>
         <span className="count" aria-label={`第 ${idx + 1} 張，共 ${total} 張`}>
           {idx + 1}/{total}
         </span>
       </header>
 
-      <p className="say" aria-live="polite">
-        {say}
-      </p>
+      {pickerOpen ? (
+        <div className="meal-pick">
+          <p className="note">想吃哪一餐？換了會重發這一輪的卡。</p>
+          <div className="chips">
+            {MEALS.map((m) => (
+              <button
+                key={m}
+                className={'chip' + (m === meal && !mealIsAuto ? ' chip-on' : '')}
+                aria-pressed={m === meal && !mealIsAuto}
+                onClick={() => {
+                  onPickMeal(m)
+                  setPickerOpen(false)
+                }}
+              >
+                {mealLabel(m)}
+              </button>
+            ))}
+            {!mealIsAuto && (
+              <button
+                className="chip"
+                onClick={() => {
+                  onPickMeal(null)
+                  setPickerOpen(false)
+                }}
+              >
+                交給時間決定
+              </button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <p className="say" aria-live="polite">
+          {say}
+        </p>
+      )}
 
       <div className="deck">
         {visible.map((f, i) => (
-          <SwipeCard key={f.id} food={f} depth={i} explore={explore.includes(f.id)} onCommit={onCommit} />
+          <SwipeCard
+            key={f.id}
+            food={f}
+            depth={i}
+            explore={explore.includes(f.id)}
+            intro={intros.get(f.id)}
+            onCommit={onCommit}
+          />
         ))}
         {flyAway && (
           <FlyAway
@@ -70,6 +133,7 @@ export default function Swipe({
             food={flyAway.food}
             dir={flyAway.dir}
             fromX={flyAway.fromX}
+            intro={intros.get(flyAway.food.id)}
             onEnd={() => onFlyEnd(flyAway.seq)}
           />
         )}

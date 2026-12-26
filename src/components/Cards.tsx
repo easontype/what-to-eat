@@ -66,14 +66,14 @@ export function IconMap() {
 
 /* ---------- 卡面 ---------- */
 
-export function CardFace({ food, explore }: { food: Food; explore?: boolean }) {
+export function CardFace({ food, explore, intro }: { food: Food; explore?: boolean; intro?: string }) {
   const Art = FOOD_ART[food.id]
   return (
     <div className="card-face">
       {explore && <span className="explore-tag">沒看過的</span>}
       <div className="card-art">{Art ? <Art /> : null}</div>
       <h2 className="card-name">{food.name}</h2>
-      <p className="card-intro">{food.intro}</p>
+      <p className="card-intro">{intro ?? food.intros[0]}</p>
       <ul className="card-tags">
         {food.tags.map((t) => (
           <li key={t}>{t}</li>
@@ -107,11 +107,14 @@ export function SwipeCard({
   food,
   depth,
   explore,
+  intro,
   onCommit,
 }: {
   food: Food
   depth: number
   explore?: boolean
+  /** 這次要顯示的自介（三句輪替）。沒給就用第一句 */
+  intro?: string
   onCommit: (d: Dir, fromX: number) => void
 }) {
   const el = useRef<HTMLDivElement>(null)
@@ -200,7 +203,7 @@ export function SwipeCard({
       onPointerUp={top ? onPointerUp : undefined}
       onPointerCancel={top ? springBack : undefined}
     >
-      <CardFace food={food} explore={explore} />
+      <CardFace food={food} explore={explore} intro={intro} />
       <Stamps />
     </div>
   )
@@ -216,11 +219,13 @@ export function FlyAway({
   food,
   dir,
   fromX,
+  intro,
   onEnd,
 }: {
   food: Food
   dir: Dir
   fromX: number
+  intro?: string
   onEnd: () => void
 }) {
   const el = useRef<HTMLDivElement>(null)
@@ -255,7 +260,7 @@ export function FlyAway({
       // 第一次繪製就站在放手的位置，不經過中央
       style={{ transform: `translateX(${fromX}px) rotate(${startDeg(fromX)}deg)`, transition: 'none' }}
     >
-      <CardFace food={food} />
+      <CardFace food={food} intro={intro} />
       <Stamps />
     </div>
   )

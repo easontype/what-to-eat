@@ -3,7 +3,7 @@
 // 抽出來的主要理由：PRD 第 15 節的「三種結局」原本纏在畫面裡，測不到。
 
 import { foodById, shuffled, type Food } from '../data/foods'
-import { twDate } from './date'
+import { twDate, type Meal } from './date'
 import { buildDeck, eligibleFoods, pickFinalists, pickRescue, type Dir, type MealRecord } from './select'
 import type { AppData, RoundState } from './storage'
 
@@ -19,14 +19,20 @@ export function deckFoods(r: RoundState): Food[] {
   return r.deck.map((id) => foodById(id)).filter(Boolean) as Food[]
 }
 
-/** 發新的一輪 */
-export function makeRound(d: AppData, now: number = Date.now(), rnd: () => number = Math.random): RoundState {
+/** 發新的一輪。meal 給了就用那個餐期算加成，沒給就照現在的時間 */
+export function makeRound(
+  d: AppData,
+  now: number = Date.now(),
+  rnd: () => number = Math.random,
+  meal?: Meal,
+): RoundState {
   const { cards, explore } = buildDeck({
     settings: d.settings,
     swipes: d.swipe_history,
     meals: d.meals,
     now,
     rnd,
+    meal,
   })
   return {
     deck: cards.map((c) => c.id),
