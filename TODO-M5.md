@@ -19,12 +19,12 @@
 
 | 缺什麼 | 現況 | 要做什麼 |
 |---|---|---|
-| **PNG 圖示** | `public/icon.svg` 只有 SVG | Android 和 Play 都只吃 PNG。要產 512×512（Play 商店用）＋ 各 density 的 launcher icon ＋ 自適應圖示的前景/背景 |
+| **PNG 圖示** | **已做**：`store/icons/`（Play 512、自適應前景/背景 432、mdpi〜xxxhdpi launcher），網頁版 manifest 也補了 PNG | — |
 | **功能圖片** | **已做**：`store/graphics/{zh,en}-feature-graphic.png`（1024×500） | — |
 | **手機截圖** | **已做**：`store/screenshots/` 中英文各 6 張（720×1278），另有 `store/graphics/` 的 12 張加字示意圖 | — |
 | **套件名稱** | **已定：`com.aibazhaocat.knockknock`**（產品負責人 2026-12-26 決定） | 上架後改不了，不要再動 |
 | **簽署金鑰** | 無 | 用 Play App Signing。上傳金鑰的 keystore 和密碼**產品負責人自己保管**，不進 git（`.gitignore` 要擋 `*.keystore`、`*.jks`、`key.properties`） |
-| **隱私權政策網址** | App 內有隱私說明畫面 | Play 要一個**公開網頁網址**。拿現有的隱私說明文字另開一頁放在站台上 |
+| **隱私權政策網址** | **已做**：`public/privacy.html`、`public/privacy-en.html`，由 `scripts/make-privacy.mjs` 從同一份字串表產生，已接進 `npm run build`。推上 main 後網址是 `https://aibazhaocat.com/what-to-eat/privacy.html` | 推完確認打得開 |
 | **資料安全表單** | — | 照實填：資料只存在裝置上、沒有後端、不上傳。等接了 AdMob 再改成「廣告識別碼」那一項 |
 
 ## 三、步驟（不含廣告與買斷，先把能上架的版本做出來）
