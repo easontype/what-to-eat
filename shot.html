@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <title>商店截圖擷取（開發用）</title>
+    <style>
+      /* 只放在專案根目錄，不在 public/，npm run build 不會打包進去。
+         一支手機是 360×640（9:16，Google Play 要求的比例），放大兩倍擷取成 720×1280。
+         兩支並排一次擷取，分成上下兩截（?y=0 / 320），再用腳本接起來並切開。
+         背景用洋紅，裁圖腳本靠「不是洋紅的範圍」對位。 */
+      html, body { margin: 0; padding: 0; background: #f0f; overflow: hidden; height: 100% }
+      #clip { width: 1440px; height: 640px; overflow: hidden; display: flex }
+      .stage { width: 360px; height: 640px; transform-origin: 0 0; transform: scale(2); flex: 0 0 720px }
+      iframe { border: 0; display: block; width: 360px; height: 640px }
+    </style>
+  </head>
+  <body>
+    <div id="clip">
+      <div class="stage"><iframe src="/"></iframe></div>
+      <div class="stage"><iframe src="/"></iframe></div>
+    </div>
+    <script>
+      window.setY = y => {
+        for (const s of document.querySelectorAll('.stage')) s.style.marginTop = -(y * 2) + 'px'
+      }
+      window.frameDoc = i => document.querySelectorAll('iframe')[i].contentDocument
+    </script>
+  </body>
+</html>
